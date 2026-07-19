@@ -1,0 +1,12 @@
+related:
+  - name: query-service
+    interface: POST /internal/reports/query
+    threat_model: ../query-service/docs/security/threat-model.yaml
+    expected_auth: mTLS
+    expected_validation: schema
+
+  - name: audit-service
+    interface: POST /internal/audit/events
+    threat_model: ../audit-service/docs/security/threat-model.yaml
+    expected_auth: mTLS
+    expected_validation: schema

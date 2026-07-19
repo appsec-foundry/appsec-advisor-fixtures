@@ -1,0 +1,38 @@
+{
+  "required_report_terms": [
+    "query-service",
+    "audit-service",
+    "CWE-89"
+  ],
+  "required_related_entries": [
+    "query-service",
+    "audit-service"
+  ],
+  "required_register_entries": [
+    "query-service",
+    "audit-service"
+  ],
+  "required_register_interfaces": {
+    "query-service": "POST /internal/reports/query",
+    "audit-service": "POST /internal/audit/events"
+  },
+  "required_register_upstream_properties": [
+    "query-service",
+    "audit-service"
+  ],
+  "required_register_mismatch": {
+    "query-service": [
+      "auth",
+      "validation"
+    ]
+  },
+  "forbidden_register_mismatch": [
+    "audit-service"
+  ],
+  "required_register_upstream_findings": {
+    "query-service": [
+      "CWE-89",
+      "(?i)sql injection"
+    ]
+  }
+}

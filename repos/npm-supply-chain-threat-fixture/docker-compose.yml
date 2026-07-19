@@ -1,0 +1,11 @@
+version: "3.8"
+
+services:
+  npm-supply-chain-threat-fixture:
+    build: .
+    image: npm-supply-chain-threat-fixture:latest
+    ports:
+      - "3000:3000"
+    environment:
+      NPM_CONFIG_REGISTRY: https://registry.internal.example.test/npm/
+      NPM_PREPARE_HOOK: ""

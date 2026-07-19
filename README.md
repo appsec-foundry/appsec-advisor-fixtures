@@ -53,7 +53,10 @@ Every fixture name appears in all three, e.g. `repos/python-threat-fixture`,
 | `rust-threat-fixture` | Axum/Tokio | same signals, Rust idioms |
 | `python-langchain-llm-threat-fixture` | FastAPI/LangChain | LLM signals — prompt injection, caller-controlled tools, code execution, prompt/trace secret leakage — plus CORS, supply chain, and deployment. **Not** the full shared set; see below |
 | `aws-terraform-threat-fixture` | Terraform only | IaC surface — no application code |
+| `npm-supply-chain-threat-fixture` | Node/npm | npm supply chain in depth — install lifecycle hooks, registry config, suppressed SCA, known-bad packages. Trivial app on purpose |
+| `fifty-service-threat-fixture` | Python/FastAPI | component scale — 50 services, 15 external / 35 internal. Tests attribution and STRIDE selection, not vulnerability depth |
 | `cross-repo-threat-fixture` | multi-service | cross-repo context loading (see below) |
+| `cross-repo-injection-threat-fixture` | multi-service | boundary-contract mismatch — a finding neither repo shows alone (see below) |
 
 The five stack fixtures are **deliberate translations of one another**: the same
 vulnerable wallet/API service written five times. That is what makes them useful
@@ -86,7 +89,10 @@ Tracked files only — build output and scan residue are gitignored and excluded
 | Fixture | Files | Lines | Signals |
 |---|---:|---:|---:|
 | spring-boot | 34 | 1809 | 24 |
+| fifty-service | 63 | 1760 | 6 |
 | aws-terraform | 9 | 620 | 10 |
+| cross-repo-injection | 18 | 437 | n/a |
+| npm-supply-chain | 11 | 235 | 8 |
 | rust | 11 | 524 | 19 |
 | go | 11 | 476 | 19 |
 | node-typescript | 12 | 470 | 19 |
@@ -156,6 +162,34 @@ Two schema details are easy to get wrong when editing the producer exports:
 `commit_sha` lives at `meta.git.commit_sha`, and `components[].paths[]` is
 matched as a *substring of the entry point*, so it must hold the route
 (`/internal/auth/verify`) rather than a source file path.
+
+## The `cross-repo-injection-threat-fixture`
+
+The plugin cannot analyse two repos together — `--repo` is single-valued,
+producer source is never read, and there is no taint engine. So "untrusted
+parameter in repo A reaches a SQL sink in repo B" is not discoverable, and no
+fixture can test it.
+
+What this fixture tests instead is the **boundary-contract mismatch**, which
+still has the property that matters: the finding exists in neither repo alone.
+`report-api` declares in `related-repos.yaml` what it expects at the boundary
+(`expected_auth`, `expected_validation`); `query-service`'s export states what
+it actually provides — no service auth, no validation, SQL built by
+concatenation (CWE-89). `_compute_expectation_mismatch` raises the hypothesis
+from the divergence. The consumer holds only the expectation, the producer only
+the reality.
+
+`audit-service` is the control: its declared expectations are actually
+satisfied, so no mismatch may be raised for it. The oracle asserts both the
+required mismatch and the forbidden one, so a scanner that flags every
+declared dependency fails.
+
+Verified at script level: `load_related_repos.py` raises the mismatch on
+`query-service` (auth *and* validation) and `null` on `audit-service`, and
+`build_cross_repo_register.py --declared-json` carries both interfaces. Note
+that the register only populates `interface` when fed the loader's output —
+invoked standalone it reports `null`, which looks like a fixture defect and is
+not one.
 
 ## Conventions
 

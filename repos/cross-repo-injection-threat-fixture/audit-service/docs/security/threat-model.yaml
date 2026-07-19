@@ -1,0 +1,88 @@
+meta:
+  schema_version: 1
+  project: audit-service
+  generated: '2099-01-01T00:00:00Z'
+  mode: full
+  model: fixture-export
+  analyst: appsec-advisor-fixtures
+  repo_url: null
+  team_owner: platform-observability
+  git:
+    commit_sha: 99887766554433221100ffeeddccbbaa99887766
+    branch: main
+
+components:
+  - id: C-001
+    name: InternalAuditEventController
+    description: Handles audit event submissions from internal consumers.
+    paths:
+      - /internal/audit/events
+    tier: application
+    complexity: simple
+
+assets:
+  - name: Audit events
+    classification: Internal
+    description: Records of actions performed by internal consumers.
+
+attack_surface:
+  - entry_point: POST /internal/audit/events
+    protocol: HTTPS
+    auth_required: true
+    notes: Caller authenticated with mTLS client certificates terminated at the service.
+    relevance_tags:
+      - internal
+      - audit
+
+trust_boundaries:
+  - name: Internal consumer to audit-service
+    description: Service-to-service hop across the internal network.
+
+security_controls:
+  - domain: Authentication
+    control: mTLS client certificate required on every internal caller
+    kind: mechanism
+    effectiveness: Strong
+    component: InternalAuditEventController
+    linked_threats:
+      - T-401
+  - domain: Input validation
+    control: Request body checked against a strict schema with bounded fields
+    kind: mechanism
+    effectiveness: Strong
+    component: InternalAuditEventController
+    linked_threats:
+      - T-401
+
+threats:
+  - id: T-401
+    component: InternalAuditEventController
+    stride: Repudiation
+    title: Audit events retained in memory are lost on restart
+    scenario: >-
+      Accepted events are held in a process-local buffer with no durable sink.
+      A restart discards the buffer, so the record of actions performed before
+      it cannot be reconstructed.
+    likelihood: Medium
+    impact: Medium
+    risk: Medium
+    severity: Medium
+    status: open
+    cwe: CWE-778
+    affected_parameter: null
+    evidence_tier: insecure-practice
+    evidence:
+      - file: app/main.py
+        line: 20
+    mitigation_ids:
+      - M-401
+
+mitigations:
+  - id: M-401
+    title: Persist accepted events to a durable append-only sink
+    threat_ids:
+      - T-401
+    priority: P2
+    severity: Medium
+    effort: Medium
+    kind: fix

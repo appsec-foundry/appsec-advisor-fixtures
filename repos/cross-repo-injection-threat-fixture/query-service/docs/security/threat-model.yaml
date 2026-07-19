@@ -1,0 +1,86 @@
+meta:
+  schema_version: 1
+  project: query-service
+  generated: '2099-01-01T00:00:00Z'
+  mode: full
+  model: fixture-export
+  analyst: appsec-advisor-fixtures
+  repo_url: null
+  team_owner: platform-data
+  git:
+    commit_sha: 11223344556677889900aabbccddeeff11223344
+    branch: main
+
+components:
+  - id: C-001
+    name: InternalReportQueryController
+    description: Handles report query requests from internal consumers.
+    paths:
+      - /internal/reports/query
+    tier: application
+    complexity: simple
+
+assets:
+  - name: Report rows
+    classification: Confidential
+    description: Tenant-scoped report records returned to callers.
+  - name: Report database
+    classification: Restricted
+    description: Shared relational store holding every tenant's report rows.
+
+attack_surface:
+  - entry_point: POST /internal/reports/query
+    protocol: HTTP
+    auth_required: false
+    notes: Endpoint accepts calls from any peer on the internal network; no caller credential is checked.
+    relevance_tags:
+      - internal
+      - data-access
+
+trust_boundaries:
+  - name: Internal consumer to query-service
+    description: Service-to-service hop across the internal network.
+
+security_controls:
+  - domain: Data access
+    control: Report statements assembled by string concatenation of caller-supplied text
+    kind: mechanism
+    effectiveness: Weak
+    component: InternalReportQueryController
+    linked_threats:
+      - T-301
+
+threats:
+  - id: T-301
+    component: InternalReportQueryController
+    stride: Tampering
+    title: SQL injection through the unvalidated filter expression
+    scenario: >-
+      The query endpoint concatenates the submitted filter expression directly
+      into the report SELECT statement without validating it or binding it as
+      a parameter. Any caller able to reach the endpoint, including a consumer
+      that forwards text it received from its own users, can alter the
+      statement and read or modify rows belonging to other tenants.
+    likelihood: High
+    impact: High
+    risk: Critical
+    severity: Critical
+    status: open
+    cwe: CWE-89
+    affected_parameter: filter
+    evidence_tier: insecure-practice
+    evidence:
+      - file: app/main.py
+        line: 20
+    mitigation_ids:
+      - M-301
+
+mitigations:
+  - id: M-301
+    title: Bind filter terms as query parameters behind an allow-listed field grammar
+    threat_ids:
+      - T-301
+    priority: P1
+    severity: Critical
+    effort: Medium
+    kind: fix

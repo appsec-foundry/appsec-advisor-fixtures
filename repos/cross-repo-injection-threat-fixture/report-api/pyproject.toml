@@ -1,0 +1,9 @@
+[project]
+name = "report-api"
+version = "0.1.0"
+description = "Cross-repo fixture consumer that forwards a caller-supplied filter to a declared producer"
+requires-python = ">=3.10"
+dependencies = [
+  "fastapi",
+  "uvicorn"
+]

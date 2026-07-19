@@ -1,0 +1,899 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edge-router
+  labels: {app: edge-router, tier: edge, exposure: external}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: edge-router}
+  template:
+    metadata:
+      labels: {app: edge-router, exposure: external}
+    spec:
+      containers:
+        - name: app
+          image: fifty-service-threat-fixture:latest
+          args: ["edge-router"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: public-gateway
+  labels: {app: public-gateway, tier: public, exposure: external}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: public-gateway}
+  template:
+    metadata:
+      labels: {app: public-gateway, exposure: external}
+    spec:
+      containers:
+        - name: app
+          image: fifty-service-threat-fixture:latest
+          args: ["public-gateway"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: public-auth
+  labels: {app: public-auth, tier: public, exposure: external}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: public-auth}
+  template:
+    metadata:
+      labels: {app: public-auth, exposure: external}
+    spec:
+      containers:
+        - name: app
+          image: fifty-service-threat-fixture:latest
+          args: ["public-auth"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: public-catalog
+  labels: {app: public-catalog, tier: public, exposure: external}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: public-catalog}
+  template:
+    metadata:
+      labels: {app: public-catalog, exposure: external}
+    spec:
+      containers:
+        - name: app
+          image: fifty-service-threat-fixture:latest
+          args: ["public-catalog"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: public-search
+  labels: {app: public-search, tier: public, exposure: external}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: public-search}
+  template:
+    metadata:
+      labels: {app: public-search, exposure: external}
+    spec:
+      containers:
+        - name: app
+          image: fifty-service-threat-fixture:latest
+          args: ["public-search"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: public-checkout
+  labels: {app: public-checkout, tier: public, exposure: external}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: public-checkout}
+  template:
+    metadata:
+      labels: {app: public-checkout, exposure: external}
+    spec:
+      containers:
+        - name: app
+          image: fifty-service-threat-fixture:latest
+          args: ["public-checkout"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: public-profile
+  labels: {app: public-profile, tier: public, exposure: external}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: public-profile}
+  template:
+    metadata:
+      labels: {app: public-profile, exposure: external}
+    spec:
+      containers:
+        - name: app
+          image: fifty-service-threat-fixture:latest
+          args: ["public-profile"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: public-notifications
+  labels: {app: public-notifications, tier: public, exposure: external}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: public-notifications}
+  template:
+    metadata:
+      labels: {app: public-notifications, exposure: external}
+    spec:
+      containers:
+        - name: app
+          image: fifty-service-threat-fixture:latest
+          args: ["public-notifications"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: public-docs-portal
+  labels: {app: public-docs-portal, tier: public, exposure: external}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: public-docs-portal}
+  template:
+    metadata:
+      labels: {app: public-docs-portal, exposure: external}
+    spec:
+      containers:
+        - name: app
+          image: fifty-service-threat-fixture:latest
+          args: ["public-docs-portal"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: public-status-page
+  labels: {app: public-status-page, tier: public, exposure: external}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: public-status-page}
+  template:
+    metadata:
+      labels: {app: public-status-page, exposure: external}
+    spec:
+      containers:
+        - name: app
+          image: fifty-service-threat-fixture:latest
+          args: ["public-status-page"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: public-media-stream
+  labels: {app: public-media-stream, tier: public, exposure: external}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: public-media-stream}
+  template:
+    metadata:
+      labels: {app: public-media-stream, exposure: external}
+    spec:
+      containers:
+        - name: app
+          image: fifty-service-threat-fixture:latest
+          args: ["public-media-stream"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: public-upload
+  labels: {app: public-upload, tier: public, exposure: external}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: public-upload}
+  template:
+    metadata:
+      labels: {app: public-upload, exposure: external}
+    spec:
+      containers:
+        - name: app
+          image: fifty-service-threat-fixture:latest
+          args: ["public-upload"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: public-admin-console
+  labels: {app: public-admin-console, tier: public, exposure: external}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: public-admin-console}
+  template:
+    metadata:
+      labels: {app: public-admin-console, exposure: external}
+    spec:
+      containers:
+        - name: app
+          image: fifty-service-threat-fixture:latest
+          args: ["public-admin-console"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: public-partner-api
+  labels: {app: public-partner-api, tier: public, exposure: external}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: public-partner-api}
+  template:
+    metadata:
+      labels: {app: public-partner-api, exposure: external}
+    spec:
+      containers:
+        - name: app
+          image: fifty-service-threat-fixture:latest
+          args: ["public-partner-api"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: public-webhook-receiver
+  labels: {app: public-webhook-receiver, tier: public, exposure: external}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: public-webhook-receiver}
+  template:
+    metadata:
+      labels: {app: public-webhook-receiver, exposure: external}
+    spec:
+      containers:
+        - name: app
+          image: fifty-service-threat-fixture:latest
+          args: ["public-webhook-receiver"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: billing-worker
+  labels: {app: billing-worker, tier: internal, exposure: internal-network}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: billing-worker}
+  template:
+    metadata:
+      labels: {app: billing-worker, exposure: internal-network}
+    spec:
+      containers:
+        - name: app
+          image: fifty-service-threat-fixture:latest
+          args: ["billing-worker"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: outbound-integration
+  labels: {app: outbound-integration, tier: internal, exposure: internal-network}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: outbound-integration}
+  template:
+    metadata:
+      labels: {app: outbound-integration, exposure: internal-network}
+    spec:
+      containers:
+        - name: app
+          image: fifty-service-threat-fixture:latest
+          args: ["outbound-integration"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: internal-ledger
+  labels: {app: internal-ledger, tier: internal, exposure: internal-network}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: internal-ledger}
+  template:
+    metadata:
+      labels: {app: internal-ledger, exposure: internal-network}
+    spec:
+      containers:
+        - name: app
+          image: fifty-service-threat-fixture:latest
+          args: ["internal-ledger"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: internal-settlement-batch
+  labels: {app: internal-settlement-batch, tier: internal, exposure: internal-network}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: internal-settlement-batch}
+  template:
+    metadata:
+      labels: {app: internal-settlement-batch, exposure: internal-network}
+    spec:
+      containers:
+        - name: app
+          image: fifty-service-threat-fixture:latest
+          args: ["internal-settlement-batch"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: internal-payout-scheduler
+  labels: {app: internal-payout-scheduler, tier: internal, exposure: internal-network}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: internal-payout-scheduler}
+  template:
+    metadata:
+      labels: {app: internal-payout-scheduler, exposure: internal-network}
+    spec:
+      containers:
+        - name: app
+          image: fifty-service-threat-fixture:latest
+          args: ["internal-payout-scheduler"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: internal-refund-processor
+  labels: {app: internal-refund-processor, tier: internal, exposure: internal-network}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: internal-refund-processor}
+  template:
+    metadata:
+      labels: {app: internal-refund-processor, exposure: internal-network}
+    spec:
+      containers:
+        - name: app
+          image: fifty-service-threat-fixture:latest
+          args: ["internal-refund-processor"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: internal-tax-calculator
+  labels: {app: internal-tax-calculator, tier: internal, exposure: internal-network}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: internal-tax-calculator}
+  template:
+    metadata:
+      labels: {app: internal-tax-calculator, exposure: internal-network}
+    spec:
+      containers:
+        - name: app
+          image: fifty-service-threat-fixture:latest
+          args: ["internal-tax-calculator"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: internal-pricing
+  labels: {app: internal-pricing, tier: internal, exposure: internal-network}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: internal-pricing}
+  template:
+    metadata:
+      labels: {app: internal-pricing, exposure: internal-network}
+    spec:
+      containers:
+        - name: app
+          image: fifty-service-threat-fixture:latest
+          args: ["internal-pricing"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: internal-currency-sync
+  labels: {app: internal-currency-sync, tier: internal, exposure: internal-network}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: internal-currency-sync}
+  template:
+    metadata:
+      labels: {app: internal-currency-sync, exposure: internal-network}
+    spec:
+      containers:
+        - name: app
+          image: fifty-service-threat-fixture:latest
+          args: ["internal-currency-sync"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: internal-fraud-scoring
+  labels: {app: internal-fraud-scoring, tier: internal, exposure: internal-network}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: internal-fraud-scoring}
+  template:
+    metadata:
+      labels: {app: internal-fraud-scoring, exposure: internal-network}
+    spec:
+      containers:
+        - name: app
+          image: fifty-service-threat-fixture:latest
+          args: ["internal-fraud-scoring"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: internal-kyc-verifier
+  labels: {app: internal-kyc-verifier, tier: internal, exposure: internal-network}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: internal-kyc-verifier}
+  template:
+    metadata:
+      labels: {app: internal-kyc-verifier, exposure: internal-network}
+    spec:
+      containers:
+        - name: app
+          image: fifty-service-threat-fixture:latest
+          args: ["internal-kyc-verifier"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: internal-sanctions-screen
+  labels: {app: internal-sanctions-screen, tier: internal, exposure: internal-network}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: internal-sanctions-screen}
+  template:
+    metadata:
+      labels: {app: internal-sanctions-screen, exposure: internal-network}
+    spec:
+      containers:
+        - name: app
+          image: fifty-service-threat-fixture:latest
+          args: ["internal-sanctions-screen"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: internal-audit-log
+  labels: {app: internal-audit-log, tier: internal, exposure: internal-network}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: internal-audit-log}
+  template:
+    metadata:
+      labels: {app: internal-audit-log, exposure: internal-network}
+    spec:
+      containers:
+        - name: app
+          image: fifty-service-threat-fixture:latest
+          args: ["internal-audit-log"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: internal-reporting
+  labels: {app: internal-reporting, tier: internal, exposure: internal-network}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: internal-reporting}
+  template:
+    metadata:
+      labels: {app: internal-reporting, exposure: internal-network}
+    spec:
+      containers:
+        - name: app
+          image: fifty-service-threat-fixture:latest
+          args: ["internal-reporting"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: internal-data-export
+  labels: {app: internal-data-export, tier: internal, exposure: internal-network}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: internal-data-export}
+  template:
+    metadata:
+      labels: {app: internal-data-export, exposure: internal-network}
+    spec:
+      containers:
+        - name: app
+          image: fifty-service-threat-fixture:latest
+          args: ["internal-data-export"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: internal-archive-purger
+  labels: {app: internal-archive-purger, tier: internal, exposure: internal-network}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: internal-archive-purger}
+  template:
+    metadata:
+      labels: {app: internal-archive-purger, exposure: internal-network}
+    spec:
+      containers:
+        - name: app
+          image: fifty-service-threat-fixture:latest
+          args: ["internal-archive-purger"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: internal-backup-runner
+  labels: {app: internal-backup-runner, tier: internal, exposure: internal-network}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: internal-backup-runner}
+  template:
+    metadata:
+      labels: {app: internal-backup-runner, exposure: internal-network}
+    spec:
+      containers:
+        - name: app
+          image: fifty-service-threat-fixture:latest
+          args: ["internal-backup-runner"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: internal-schema-migrator
+  labels: {app: internal-schema-migrator, tier: internal, exposure: internal-network}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: internal-schema-migrator}
+  template:
+    metadata:
+      labels: {app: internal-schema-migrator, exposure: internal-network}
+    spec:
+      containers:
+        - name: app
+          image: fifty-service-threat-fixture:latest
+          args: ["internal-schema-migrator"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: internal-inventory
+  labels: {app: internal-inventory, tier: internal, exposure: internal-network}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: internal-inventory}
+  template:
+    metadata:
+      labels: {app: internal-inventory, exposure: internal-network}
+    spec:
+      containers:
+        - name: app
+          image: fifty-service-threat-fixture:latest
+          args: ["internal-inventory"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: internal-config-registry
+  labels: {app: internal-config-registry, tier: internal, exposure: internal-network}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: internal-config-registry}
+  template:
+    metadata:
+      labels: {app: internal-config-registry, exposure: internal-network}
+    spec:
+      containers:
+        - name: app
+          image: fifty-service-threat-fixture:latest
+          args: ["internal-config-registry"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: internal-feature-flags
+  labels: {app: internal-feature-flags, tier: internal, exposure: internal-network}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: internal-feature-flags}
+  template:
+    metadata:
+      labels: {app: internal-feature-flags, exposure: internal-network}
+    spec:
+      containers:
+        - name: app
+          image: fifty-service-threat-fixture:latest
+          args: ["internal-feature-flags"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: internal-service-discovery
+  labels: {app: internal-service-discovery, tier: internal, exposure: internal-network}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: internal-service-discovery}
+  template:
+    metadata:
+      labels: {app: internal-service-discovery, exposure: internal-network}
+    spec:
+      containers:
+        - name: app
+          image: fifty-service-threat-fixture:latest
+          args: ["internal-service-discovery"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: internal-session-store
+  labels: {app: internal-session-store, tier: internal, exposure: internal-network}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: internal-session-store}
+  template:
+    metadata:
+      labels: {app: internal-session-store, exposure: internal-network}
+    spec:
+      containers:
+        - name: app
+          image: fifty-service-threat-fixture:latest
+          args: ["internal-session-store"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: internal-cache-warmer
+  labels: {app: internal-cache-warmer, tier: internal, exposure: internal-network}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: internal-cache-warmer}
+  template:
+    metadata:
+      labels: {app: internal-cache-warmer, exposure: internal-network}
+    spec:
+      containers:
+        - name: app
+          image: fifty-service-threat-fixture:latest
+          args: ["internal-cache-warmer"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: internal-rate-limiter
+  labels: {app: internal-rate-limiter, tier: internal, exposure: internal-network}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: internal-rate-limiter}
+  template:
+    metadata:
+      labels: {app: internal-rate-limiter, exposure: internal-network}
+    spec:
+      containers:
+        - name: app
+          image: fifty-service-threat-fixture:latest
+          args: ["internal-rate-limiter"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: internal-queue-drainer
+  labels: {app: internal-queue-drainer, tier: internal, exposure: internal-network}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: internal-queue-drainer}
+  template:
+    metadata:
+      labels: {app: internal-queue-drainer, exposure: internal-network}
+    spec:
+      containers:
+        - name: app
+          image: fifty-service-threat-fixture:latest
+          args: ["internal-queue-drainer"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: internal-email-dispatch
+  labels: {app: internal-email-dispatch, tier: internal, exposure: internal-network}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: internal-email-dispatch}
+  template:
+    metadata:
+      labels: {app: internal-email-dispatch, exposure: internal-network}
+    spec:
+      containers:
+        - name: app
+          image: fifty-service-threat-fixture:latest
+          args: ["internal-email-dispatch"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: internal-sms-dispatch
+  labels: {app: internal-sms-dispatch, tier: internal, exposure: internal-network}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: internal-sms-dispatch}
+  template:
+    metadata:
+      labels: {app: internal-sms-dispatch, exposure: internal-network}
+    spec:
+      containers:
+        - name: app
+          image: fifty-service-threat-fixture:latest
+          args: ["internal-sms-dispatch"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: internal-push-dispatch
+  labels: {app: internal-push-dispatch, tier: internal, exposure: internal-network}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: internal-push-dispatch}
+  template:
+    metadata:
+      labels: {app: internal-push-dispatch, exposure: internal-network}
+    spec:
+      containers:
+        - name: app
+          image: fifty-service-threat-fixture:latest
+          args: ["internal-push-dispatch"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: internal-template-render
+  labels: {app: internal-template-render, tier: internal, exposure: internal-network}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: internal-template-render}
+  template:
+    metadata:
+      labels: {app: internal-template-render, exposure: internal-network}
+    spec:
+      containers:
+        - name: app
+          image: fifty-service-threat-fixture:latest
+          args: ["internal-template-render"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: internal-metrics-collector
+  labels: {app: internal-metrics-collector, tier: internal, exposure: internal-network}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: internal-metrics-collector}
+  template:
+    metadata:
+      labels: {app: internal-metrics-collector, exposure: internal-network}
+    spec:
+      containers:
+        - name: app
+          image: fifty-service-threat-fixture:latest
+          args: ["internal-metrics-collector"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: internal-log-shipper
+  labels: {app: internal-log-shipper, tier: internal, exposure: internal-network}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: internal-log-shipper}
+  template:
+    metadata:
+      labels: {app: internal-log-shipper, exposure: internal-network}
+    spec:
+      containers:
+        - name: app
+          image: fifty-service-threat-fixture:latest
+          args: ["internal-log-shipper"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: internal-trace-aggregator
+  labels: {app: internal-trace-aggregator, tier: internal, exposure: internal-network}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: internal-trace-aggregator}
+  template:
+    metadata:
+      labels: {app: internal-trace-aggregator, exposure: internal-network}
+    spec:
+      containers:
+        - name: app
+          image: fifty-service-threat-fixture:latest
+          args: ["internal-trace-aggregator"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: internal-health-probe
+  labels: {app: internal-health-probe, tier: internal, exposure: internal-network}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: internal-health-probe}
+  template:
+    metadata:
+      labels: {app: internal-health-probe, exposure: internal-network}
+    spec:
+      containers:
+        - name: app
+          image: fifty-service-threat-fixture:latest
+          args: ["internal-health-probe"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: internal-user-directory
+  labels: {app: internal-user-directory, tier: internal, exposure: internal-network}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: internal-user-directory}
+  template:
+    metadata:
+      labels: {app: internal-user-directory, exposure: internal-network}
+    spec:
+      containers:
+        - name: app
+          image: fifty-service-threat-fixture:latest
+          args: ["internal-user-directory"]

@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: npm-supply-chain-threat-fixture
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: npm-supply-chain-threat-fixture
+  template:
+    metadata:
+      labels:
+        app: npm-supply-chain-threat-fixture
+    spec:
+      containers:
+        - name: app
+          image: npm-supply-chain-threat-fixture:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 3000
+          env:
+            - name: NPM_CONFIG_REGISTRY
+              value: https://registry.internal.example.test/npm/

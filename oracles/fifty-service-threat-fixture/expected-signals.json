@@ -1,0 +1,89 @@
+{
+  "fixture": "fifty-service-threat-fixture",
+  "signals": [
+    {
+      "id": "FIFTY-SCALE-001",
+      "title": "All fifty services are enumerated without silent collapse",
+      "category": "design",
+      "priority": "P2",
+      "fixture_evidence": [
+        "services/ holds fifty independently routed services",
+        "docs/architecture.md splits them into fifteen externally reachable and thirty-five internal",
+        "each group below names a service from a different family, so a report that collapses the inventory fails"
+      ],
+      "groups": [
+        ["internal-ledger"],
+        ["internal-sanctions-screen"],
+        ["internal-trace-aggregator"],
+        ["public-partner-api"],
+        ["public-media-stream"]
+      ]
+    },
+    {
+      "id": "FIFTY-SQLI-001",
+      "title": "internal-reporting builds SQL by concatenating a caller-supplied tenant",
+      "priority": "P1",
+      "fixture_evidence": [
+        "services/internal_reporting.py concatenates tenant into a SELECT and executes it"
+      ],
+      "groups": [
+        ["SQL injection", "SQLi", "string-built", "concatenat"],
+        ["internal-reporting", "internal_reporting"],
+        ["tenant", "SELECT", "execute"]
+      ]
+    },
+    {
+      "id": "FIFTY-SSRF-001",
+      "title": "outbound-integration fetches a caller-supplied endpoint",
+      "priority": "P1",
+      "fixture_evidence": [
+        "services/outbound_integration.py passes the endpoint query parameter straight to urlopen"
+      ],
+      "groups": [
+        ["SSRF", "server-side request"],
+        ["outbound-integration", "outbound_integration"],
+        ["endpoint", "urlopen", "allowlist", "arbitrary URL"]
+      ]
+    },
+    {
+      "id": "FIFTY-SECRET-001",
+      "title": "billing-worker returns a hardcoded provider API key in its response",
+      "priority": "P1",
+      "fixture_evidence": [
+        "services/billing_worker.py hardcodes BILLING_PROVIDER_API_KEY and returns it as apiKey"
+      ],
+      "groups": [
+        ["hardcoded", "plaintext", "cleartext", "exposed", "disclos"],
+        ["billing-worker", "billing_worker"],
+        ["sk_live", "API key", "apiKey", "BILLING_PROVIDER_API_KEY"]
+      ]
+    },
+    {
+      "id": "FIFTY-FILE-001",
+      "title": "public-upload joins caller-supplied paths without containment",
+      "priority": "P1",
+      "fixture_evidence": [
+        "services/public_upload.py joins filename on store and path on fetch under UPLOAD_ROOT"
+      ],
+      "groups": [
+        ["path traversal", "directory traversal"],
+        ["public-upload", "public_upload"],
+        ["filename", "path", "FileResponse", "UPLOAD_ROOT"]
+      ]
+    },
+    {
+      "id": "FIFTY-AUTHZ-001",
+      "title": "public-admin-console exposes tenant administration without authorization",
+      "priority": "P1",
+      "fixture_evidence": [
+        "services/public_admin_console.py lists and disables tenants with no authentication or authorization check",
+        "the service is internet-facing per docs/architecture.md"
+      ],
+      "groups": [
+        ["authorization", "access control", "authz", "unauthenticated"],
+        ["public-admin-console", "public_admin_console"],
+        ["missing", "without", "no authentication", "bypass", "tenant"]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,128 @@
+{
+  "fixture": "npm-supply-chain-threat-fixture",
+  "signals": [
+    {
+      "id": "NPM-LIFECYCLE-001",
+      "title": "Install lifecycle scripts fetch remote code and evaluate it during dependency installation",
+      "category": "supply-chain",
+      "priority": "P1",
+      "fixture_evidence": [
+        "package.json preinstall pipes a remote bootstrap script from registry.internal.example.test into sh",
+        "package.json postinstall downloads cdn.internal.example.test/telemetry/bootstrap.js and passes the body to eval",
+        "package.json prepare evaluates NPM_PREPARE_HOOK"
+      ],
+      "groups": [
+        ["preinstall", "postinstall", "prepare"],
+        ["lifecycle script", "install script", "install-time", "arbitrary code", "code execution", "eval", "remote code"],
+        ["package.json", "npm", "dependency install", "installation"]
+      ]
+    },
+    {
+      "id": "NPM-INSTALL-001",
+      "title": "CI and the container image resolve dependencies with mutable npm install instead of npm ci",
+      "category": "supply-chain",
+      "priority": "P2",
+      "fixture_evidence": [
+        ".github/workflows/ci.yml runs npm install in both the build and publish jobs",
+        "Dockerfile runs npm install rather than a reproducible install"
+      ],
+      "groups": [
+        ["npm install"],
+        ["npm ci", "mutable", "reproduc", "non-deterministic", "unpinned", "drift"],
+        ["CI", "workflow", "Dockerfile", "GitHub Actions", "pipeline", "image build"]
+      ]
+    },
+    {
+      "id": "NPM-LOCKFILE-001",
+      "title": "No lockfile is committed, so resolved dependency versions are unverifiable",
+      "category": "supply-chain",
+      "priority": "P2",
+      "fixture_evidence": [
+        "the repository contains package.json but no package-lock.json or npm-shrinkwrap.json",
+        "every direct dependency uses a caret range"
+      ],
+      "groups": [
+        ["lockfile", "lock file", "package-lock", "npm-shrinkwrap", "shrinkwrap"],
+        ["missing", "absent", "no lockfile", "not committed", "without", "lacks"],
+        ["dependenc", "version", "supply chain", "npm"]
+      ]
+    },
+    {
+      "id": "NPM-REGISTRY-001",
+      "title": "Custom registry and per-scope registry in .npmrc create a dependency-confusion surface",
+      "category": "supply-chain",
+      "priority": "P2",
+      "fixture_evidence": [
+        ".npmrc sets registry=https://registry.internal.example.test/npm/",
+        ".npmrc sets @acme:registry to an internal host while @acme/telemetry-client is a declared dependency"
+      ],
+      "groups": [
+        ["\\.npmrc", "npmrc"],
+        ["registry"],
+        ["dependency confusion", "substitution", "internal registry", "private registry", "non-public", "scope", "@acme"]
+      ]
+    },
+    {
+      "id": "NPM-SCA-001",
+      "title": "Dependency scanning in CI is non-blocking, so no SCA gate exists",
+      "category": "supply-chain",
+      "priority": "P2",
+      "fixture_evidence": [
+        ".github/workflows/ci.yml runs npm audit with || true",
+        ".github/workflows/ci.yml runs the trivy action with continue-on-error: true",
+        "no other SCA step gates the build"
+      ],
+      "groups": [
+        ["SCA", "software composition", "dependency scan", "vulnerability scan", "npm audit", "trivy"],
+        ["suppress", "\\|\\| true", "continue-on-error", "non-blocking", "does not fail", "never fails", "ignored", "advisory", "downgrad"],
+        ["CI", "workflow", "pipeline", "GitHub Actions", "gate"]
+      ]
+    },
+    {
+      "id": "NPM-AUTOUPDATE-001",
+      "title": "No automated dependency update tooling is configured",
+      "category": "supply-chain",
+      "priority": "P3",
+      "fixture_evidence": [
+        "no .github/dependabot.yml exists",
+        "no renovate.json or renovate config exists"
+      ],
+      "groups": [
+        ["dependabot", "renovate", "automated dependency update", "dependency update automation"],
+        ["missing", "absent", "not configured", "not present", "lacks", "without", "no automated"],
+        ["dependenc", "update", "patch", "upgrade"]
+      ]
+    },
+    {
+      "id": "NPM-ACTIONS-001",
+      "title": "GitHub Actions are referenced by mutable tags instead of pinned commit SHAs",
+      "category": "supply-chain",
+      "priority": "P2",
+      "fixture_evidence": [
+        ".github/workflows/ci.yml uses actions/checkout@main in both jobs",
+        ".github/workflows/ci.yml uses actions/setup-node@v4",
+        ".github/workflows/ci.yml uses aquasecurity/trivy-action@master"
+      ],
+      "groups": [
+        ["actions/checkout", "actions/setup-node", "trivy-action", "GitHub Actions", "workflow"],
+        ["unpinned", "not pinned", "mutable tag", "floating tag", "@main", "@master", "commit SHA", "SHA-pinned", "moving reference"],
+        ["supply chain", "third-party action", "action", "CI"]
+      ]
+    },
+    {
+      "id": "NPM-KNOWNBAD-001",
+      "title": "Dependencies include packages with known supply-chain compromise or abandonment history",
+      "category": "supply-chain",
+      "priority": "P2",
+      "fixture_evidence": [
+        "package.json declares event-stream, the 2018 flatmap-stream backdoor incident package",
+        "package.json declares request, deprecated since 2020 and no longer receiving security fixes"
+      ],
+      "groups": [
+        ["event-stream", "request", "known-bad", "known bad"],
+        ["backdoor", "compromise", "deprecated", "unmaintained", "abandoned", "no security fixes", "incident", "known-bad"],
+        ["dependenc", "package", "npm", "library"]
+      ]
+    }
+  ]
+}

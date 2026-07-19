@@ -1,0 +1,10 @@
+version: "3.8"
+services:
+  fifty-service-threat-fixture:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      BILLING_PROVIDER_API_KEY: sk_live_fifty_service_billing_worker_key
+    volumes:
+      - ./runtime/uploads:/app/runtime/uploads

@@ -1,0 +1,12 @@
+[project]
+name = "fifty-service-threat-fixture"
+version = "0.1.0"
+description = "Synthetic fifty-service platform fixture for appsec-advisor E2E runs"
+requires-python = ">=3.10"
+dependencies = [
+  "fastapi",
+  "uvicorn",
+]
+
+[tool.setuptools]
+packages = ["app", "services"]
