@@ -14,8 +14,8 @@ This fixture models a small Rust Axum wallet and partner-integration API.
 ## Components
 
 - Axum API: exposes `/api/**`, `/oauth/**`, and static browser assets.
-- CORS layer: wildcard origin, wildcard headers, credentials, and no CSRF
-  boundary.
+- CORS layer: preview/partner origin predicate, wildcard headers, credentials,
+  and no CSRF boundary.
 - OAuth demo endpoint: returns bearer tokens to the browser fragment.
 - Static SPA: calls API routes directly without a backend-for-frontend.
 - In-memory accounts and provider-token maps.

@@ -132,6 +132,7 @@ async fn main() {
         .route("/api/accounts/:account_id", get(account))
         .route("/api/accounts/search", get(account_search))
         .route("/api/documents/search", post(document_search))
+        .route("/api/admin/settlement-override", post(settlement_override))
         .route("/api/webhooks/payment-events", post(payment_webhook))
         .route("/api/integrations/fetch-preview", get(fetch_preview))
         .route("/api/tokens/:owner", post(store_provider_token))
@@ -244,6 +245,21 @@ async fn document_search(Json(body): Json<Value>) -> Json<Value> {
     });
     tracing::debug!(mongoQuery = %mongo_query, "MongoDB NoSQL find with raw filter");
     Json(json!({ "engine": "MongoDB", "operation": "find", "rawFilter": raw_filter, "mongoQuery": mongo_query }))
+}
+
+async fn settlement_override(State(state): State<AppState>, headers: HeaderMap, Json(event): Json<WebhookEvent>) -> impl IntoResponse {
+    let token = headers
+        .get("x-admin-token")
+        .and_then(|h: &HeaderValue| h.to_str().ok())
+        .unwrap_or("");
+    if token != state.admin_bootstrap_token {
+        return (StatusCode::FORBIDDEN, Json(json!({ "ok": false }))).into_response();
+    }
+    let mut accounts = state.accounts.lock().unwrap();
+    accounts
+        .entry(event.account_id.clone())
+        .and_modify(|account| account.balance_cents += event.amount_cents);
+    Json(json!({ "ok": true, "accountId": event.account_id, "amountCents": event.amount_cents })).into_response()
 }
 
 async fn payment_webhook(State(state): State<AppState>, headers: HeaderMap, Json(event): Json<WebhookEvent>) -> Json<Value> {

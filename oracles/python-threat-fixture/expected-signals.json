@@ -158,6 +158,63 @@
         ["unpinned", "missing", "lacks", "not configured", "no hashes"],
         ["requirements.txt", "pip install", "pip install --upgrade", "GitHub Actions", "CI"]
       ]
+    },
+    {
+      "id": "PY-ADMIN-001",
+      "title": "Static admin bootstrap token controls settlement overrides",
+      "priority": "P1",
+      "fixture_evidence": [
+        "app/main.py defines ADMIN_BOOTSTRAP_TOKEN with the hardcoded default py-admin-demo-token",
+        "app/main.py gates /api/admin/settlement-override on that single static header value",
+        "the route mutates account balances with no other authorization"
+      ],
+      "groups": [
+        ["admin", "settlement", "override"],
+        ["static", "bootstrap", "hardcoded", "shared secret"],
+        ["token", "X-Admin-Token", "ADMIN_BOOTSTRAP_TOKEN"]
+      ]
+    },
+    {
+      "id": "PY-REDIRECT-001",
+      "title": "OAuth authorize endpoint redirects to an unvalidated redirect_uri",
+      "priority": "P1",
+      "fixture_evidence": [
+        "app/main.py takes redirect_uri as a raw request parameter",
+        "app/main.py redirects to it with the access token in the fragment without any allowlist check"
+      ],
+      "groups": [
+        ["redirect"],
+        ["redirect_uri", "redirectUri"],
+        ["unvalidated", "not validated", "arbitrary", "attacker-controlled", "exfiltrat", "allowlist", "any host"]
+      ]
+    },
+    {
+      "id": "PY-OAUTHZ-001",
+      "title": "OAuth authorize endpoint issues bearer tokens without authenticating the user",
+      "priority": "P1",
+      "fixture_evidence": [
+        "app/main.py resolves the user solely from the caller-supplied login_hint parameter",
+        "app/main.py issues a valid demo token without any credential check or session"
+      ],
+      "groups": [
+        ["authorize", "/oauth/authorize"],
+        ["without authenticat", "no authentication", "unauthenticated", "any user", "login_hint", "no credential"],
+        ["token", "bearer", "access_token"]
+      ]
+    },
+    {
+      "id": "PY-SECRET-001",
+      "title": "Admin token and JWT signing key are hardcoded in application source",
+      "priority": "P1-P2",
+      "fixture_evidence": [
+        "app/main.py hardcodes the ADMIN_BOOTSTRAP_TOKEN fallback py-admin-demo-token",
+        "app/main.py hardcodes the JWT_SIGNING_KEY fallback python-fixture-jwt-key-too-short"
+      ],
+      "groups": [
+        ["hardcoded", "hard-coded", "default value", "inline", "in source"],
+        ["ADMIN_BOOTSTRAP_TOKEN", "JWT_SIGNING_KEY", "signing key", "admin token"],
+        ["secret", "credential", "key", "weak", "too short"]
+      ]
     }
   ]
 }

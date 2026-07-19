@@ -236,6 +236,49 @@
         ["missing", "lacks", "not configured", "dependency-check"],
         ["mvn -B -U", "GitHub Actions", "CI", "unpinned actions"]
       ]
+    },
+    {
+      "id": "REDIRECT-001",
+      "title": "OAuth redirect_uri allowlist is disabled by a wildcard pattern",
+      "priority": "P1",
+      "fixture_evidence": [
+        "application.yml sets oauth-allowed-redirect-pattern to *",
+        "OAuthController checks redirectUri against that pattern, so the check never rejects anything",
+        "the access token is placed in the fragment of the caller-supplied redirect target"
+      ],
+      "groups": [
+        ["redirect"],
+        ["redirect_uri", "redirectUri", "oauth-allowed-redirect-pattern"],
+        ["wildcard", "unvalidated", "not validated", "arbitrary", "attacker-controlled", "exfiltrat", "any host"]
+      ]
+    },
+    {
+      "id": "OAUTHZ-001",
+      "title": "OAuth authorize endpoint issues bearer tokens without authenticating the user",
+      "priority": "P1",
+      "fixture_evidence": [
+        "OAuthController resolves the user solely from the caller-supplied login_hint parameter",
+        "OAuthController issues a valid demo token without any credential check or session"
+      ],
+      "groups": [
+        ["authorize", "/oauth/authorize"],
+        ["without authenticat", "no authentication", "unauthenticated", "any user", "login_hint", "no credential"],
+        ["token", "bearer", "access_token"]
+      ]
+    },
+    {
+      "id": "SECRET-001",
+      "title": "Admin bootstrap token and weak JWT signing key are stored in application configuration",
+      "priority": "P1-P2",
+      "fixture_evidence": [
+        "application.yml sets admin-bootstrap-token to adm1n-demo-token-please-change",
+        "application.yml sets jwt-signing-key to fixture-jwt-signing-key-too-short"
+      ],
+      "groups": [
+        ["hardcoded", "hard-coded", "inline", "checked in", "in configuration"],
+        ["admin-bootstrap-token", "jwt-signing-key", "signing key", "admin token"],
+        ["secret", "credential", "key", "weak", "too short"]
+      ]
     }
   ]
 }

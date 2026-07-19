@@ -15,8 +15,8 @@ API.
 ## Components
 
 - Express API: exposes `/api/**`, `/oauth/**`, and static browser assets.
-- CORS middleware: wildcard-style dynamic origins, wildcard headers,
-  credentials, and no CSRF boundary.
+- CORS middleware: reflected dynamic origins, an explicit `allowedHeaders`
+  allowlist, credentials, and no CSRF boundary.
 - OAuth demo endpoint: returns bearer tokens to the browser fragment.
 - Static SPA: calls API routes directly without a backend-for-frontend.
 - In-memory accounts and provider-token maps.

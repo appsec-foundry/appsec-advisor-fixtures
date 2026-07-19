@@ -51,7 +51,7 @@ Every fixture name appears in all three, e.g. `repos/python-threat-fixture`,
 | `node-typescript-threat-fixture` | Express/TypeScript | same signals, Node idioms |
 | `go-threat-fixture` | Go `net/http` | same signals, Go idioms |
 | `rust-threat-fixture` | Axum/Tokio | same signals, Rust idioms |
-| `python-langchain-llm-threat-fixture` | FastAPI/LangChain | the above **plus** LLM signals — prompt injection, caller-controlled tools, code execution, prompt/trace secret leakage |
+| `python-langchain-llm-threat-fixture` | FastAPI/LangChain | LLM signals — prompt injection, caller-controlled tools, code execution, prompt/trace secret leakage — plus CORS, supply chain, and deployment. **Not** the full shared set; see below |
 | `aws-terraform-threat-fixture` | Terraform only | IaC surface — no application code |
 | `cross-repo-threat-fixture` | multi-service | cross-repo context loading (see below) |
 
@@ -70,19 +70,29 @@ dependencies, no SCA in CI.
 `oracles/<fixture>/expected-signals.json`** — that file is the contract, not
 this README. Read it there rather than trusting a prose summary.
 
+The LangChain fixture is **not** a sixth mirror. It carries the LLM-specific
+signals plus CORS, supply chain, and deployment — 7 signals against the
+mirrors' 19. The shared web/API set (OAuth implicit grant, BFF, plaintext
+passwords, unverified JWT claims, SQLi, NoSQLi, webhook, path traversal, token
+storage) is absent from both its fixture and its oracle. It also never invokes
+a model: the prompt is rendered and returned to the caller, so nothing here
+exercises model-call or response-handling analysis.
+
 ## What a fixture actually contains
 
-Skeletons, not applications. Just enough code that the boundary is real:
+Skeletons, not applications. Just enough code that the boundary is real.
+Tracked files only — build output and scan residue are gitignored and excluded:
 
-| Fixture | Files | Lines |
-|---|---:|---:|
-| spring-boot | 71 | 2591 |
-| aws-terraform | 9 | 620 |
-| python | 15 | 527 |
-| rust | 11 | 508 |
-| go | 11 | 470 |
-| node-typescript | 12 | 458 |
-| python-langchain-llm | 14 | 349 |
+| Fixture | Files | Lines | Signals |
+|---|---:|---:|---:|
+| spring-boot | 34 | 1809 | 24 |
+| aws-terraform | 9 | 620 | 10 |
+| rust | 11 | 524 | 19 |
+| go | 11 | 476 | 19 |
+| node-typescript | 12 | 470 | 19 |
+| python | 13 | 463 | 18 |
+| python-langchain-llm | 13 | 313 | 7 |
+| cross-repo | 15 | — | n/a |
 
 `python-threat-fixture` is one 243-line `app/main.py` holding every endpoint,
 plus an SPA stub, a `docs/architecture.md` carrying the design signals, and
@@ -134,10 +144,18 @@ without adding scan targets. The oracle asserts the report names both producers,
 that `related-repos.yaml` was loaded, and that the register carries both
 interfaces.
 
-> **Currently empty.** The three directories hold only `.gitkeep`. Commit
-> `5ef1be8` converted them from submodules to plain directories and the content
-> did not survive. Until it is restored, `e2e_cross_repo_fixture.sh` cannot
-> pass. The single-repo fixtures are unaffected.
+The three directories were emptied by commit `5ef1be8` (submodules → plain
+directories) and rebuilt from specification on 2026-07-19. The rebuild was
+verified against the plugin's own `load_related_repos.py` and
+`build_cross_repo_register.py`, and both producer exports validate against
+`schemas/threat-model.output.schema.yaml`. The report-level assertions
+(`required_report_terms`, `.related-repos-loaded.json`) can only be confirmed
+by a full E2E run, which has not been done.
+
+Two schema details are easy to get wrong when editing the producer exports:
+`commit_sha` lives at `meta.git.commit_sha`, and `components[].paths[]` is
+matched as a *substring of the entry point*, so it must hold the route
+(`/internal/auth/verify`) rather than a source file path.
 
 ## Conventions
 

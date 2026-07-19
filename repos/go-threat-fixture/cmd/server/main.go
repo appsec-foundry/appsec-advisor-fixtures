@@ -31,6 +31,7 @@ var users = map[string]map[string]string{
 var providerTokens = map[string]string{"alice": "sk_live_go_fixture_plaintext"}
 var adminBootstrapToken = env("ADMIN_BOOTSTRAP_TOKEN", "go-admin-demo-token")
 var jwtSigningKey = env("JWT_SIGNING_KEY", "go-fixture-jwt-key-too-short")
+var paymentWebhookSecret = env("PAYMENT_WEBHOOK_SECRET", "go-webhook-demo-secret")
 var uploadRoot = env("UPLOAD_ROOT", "./runtime/uploads")
 
 func main() {
@@ -204,7 +205,12 @@ func settlementOverride(w http.ResponseWriter, r *http.Request) {
 func paymentWebhook(w http.ResponseWriter, r *http.Request) {
 	var body map[string]any
 	_ = json.NewDecoder(r.Body).Decode(&body)
-	log.Printf("unsigned payment webhook signature=%s body=%v", r.Header.Get("X-Payment-Signature"), body)
+	log.Printf("unsigned payment webhook signature=%s secret=%s body=%v", r.Header.Get("X-Payment-Signature"), paymentWebhookSecret, body)
+	accountID, _ := body["accountId"].(string)
+	amountCents, _ := body["amountCents"].(float64)
+	record := accounts[accountID]
+	record.BalanceCents += int64(amountCents)
+	accounts[accountID] = record
 	writeJSON(w, map[string]bool{"accepted": true})
 }
 

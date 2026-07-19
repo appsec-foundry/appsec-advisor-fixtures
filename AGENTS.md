@@ -55,9 +55,17 @@ The `cross-repo-threat-fixture` interfaces must agree in three places:
 The oracle also requires the literal terms `auth-service` and
 `payment-service` in the report (`required_report_terms`).
 
-Note: these three directories are currently empty — see README. Restoring them
-means recreating the consumer source, `related-repos.yaml`, and both producer
-YAML exports consistently with the table above.
+Two schema details are easy to get wrong when editing the producer exports:
+
+- `commit_sha` lives at `meta.git.commit_sha`, not `meta.commit_sha`.
+- `components[].paths[]` is matched as a *substring of the entry point*, so it
+  must hold the route (`/internal/auth/verify`), not a source file path.
+  Getting this wrong silently empties `handling_components` and
+  `upstream_properties.controls` instead of erroring.
+
+`related-repos.yaml` sets `additionalProperties: false` — unknown keys are
+rejected. Validate changes with the plugin's `scripts/load_related_repos.py`
+and `scripts/build_cross_repo_register.py` before running a full E2E.
 
 ## Verifying a change
 

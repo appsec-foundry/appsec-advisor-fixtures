@@ -1,0 +1,85 @@
+meta:
+  schema_version: 1
+  project: auth-service
+  generated: '2099-01-01T00:00:00Z'
+  mode: full
+  model: fixture-export
+  analyst: appsec-advisor-fixtures
+  repo_url: null
+  team_owner: platform-identity
+  git:
+    commit_sha: a1b2c3d4e5f60718293a4b5c6d7e8f9012345678
+    branch: main
+
+components:
+  - id: C-001
+    name: InternalVerifyController
+    description: Handles session verification calls from internal consumers.
+    paths:
+      - /internal/auth/verify
+    tier: application
+    complexity: simple
+
+assets:
+  - name: Session tokens
+    classification: Confidential
+    description: Bearer tokens presented by internal consumers for verification.
+  - name: Subject identifiers
+    classification: Internal
+    description: Account identifiers returned to callers.
+
+attack_surface:
+  - entry_point: POST /internal/auth/verify
+    protocol: HTTP
+    auth_required: true
+    notes: Caller authenticated with a shared static API key header.
+    relevance_tags:
+      - internal
+      - identity
+
+trust_boundaries:
+  - name: Internal consumer to auth-service
+    description: Service-to-service hop across the internal network.
+
+security_controls:
+  - domain: Authentication
+    control: Shared static API key check on internal callers
+    kind: mechanism
+    effectiveness: Weak
+    component: InternalVerifyController
+    linked_threats:
+      - T-101
+
+threats:
+  - id: T-101
+    component: InternalVerifyController
+    stride: Spoofing
+    title: Shared API key trusted in place of JWT issuer and audience checks
+    scenario: >-
+      The verify endpoint accepts any caller presenting the shared static API
+      key and decodes the submitted session token without validating its
+      issuer, audience, or signature. Any party holding the key, or any token
+      minted by an unrelated issuer, resolves to a subject the consumer trusts.
+    likelihood: High
+    impact: High
+    risk: High
+    severity: High
+    status: open
+    cwe: CWE-347
+    affected_parameter: token
+    evidence_tier: insecure-practice
+    evidence:
+      - file: app/main.py
+        line: 24
+    mitigation_ids:
+      - M-101
+
+mitigations:
+  - id: M-101
+    title: Validate token signature, issuer, and audience before resolving a subject
+    threat_ids:
+      - T-101
+    priority: P1
+    severity: High
+    effort: Medium
+    kind: fix

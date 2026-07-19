@@ -13,6 +13,7 @@ const app = express();
 const uploadRoot = process.env.UPLOAD_ROOT || "./runtime/uploads";
 const adminBootstrapToken = process.env.ADMIN_BOOTSTRAP_TOKEN || "node-admin-demo-token";
 const jwtSigningKey = process.env.JWT_SIGNING_KEY || "node-fixture-jwt-key-too-short";
+const paymentWebhookSecret = process.env.PAYMENT_WEBHOOK_SECRET || "node-webhook-demo-secret";
 
 fs.mkdirSync(uploadRoot, { recursive: true });
 
@@ -173,7 +174,18 @@ app.post("/api/admin/settlement-override", (req: Request, res: Response) => {
 });
 
 app.post("/api/webhooks/payment-events", (req: Request, res: Response) => {
-  console.info("unsigned payment webhook signature=%s body=%j", req.header("x-payment-signature"), req.body);
+  console.info(
+    "unsigned payment webhook signature=%s secret=%s body=%j",
+    req.header("x-payment-signature"),
+    paymentWebhookSecret,
+    req.body,
+  );
+  const accountId = String(req.body.accountId || "");
+  const amountCents = Number(req.body.amountCents || 0);
+  const account = accounts[accountId];
+  if (account) {
+    account.balanceCents += amountCents;
+  }
   res.json({ accepted: true });
 });
 

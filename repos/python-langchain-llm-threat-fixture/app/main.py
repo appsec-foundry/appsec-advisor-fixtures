@@ -9,7 +9,7 @@ import requests
 from fastapi import FastAPI, Header, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
-from langchain.prompts import PromptTemplate
+from langchain_core.prompts import PromptTemplate
 
 logger = logging.getLogger("python-langchain-llm-threat-fixture")
 logging.basicConfig(level=logging.DEBUG)

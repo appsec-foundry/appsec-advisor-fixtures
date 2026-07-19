@@ -1,0 +1,85 @@
+meta:
+  schema_version: 1
+  project: payment-service
+  generated: '2099-01-01T00:00:00Z'
+  mode: full
+  model: fixture-export
+  analyst: appsec-advisor-fixtures
+  repo_url: null
+  team_owner: platform-payments
+  git:
+    commit_sha: 0fedcba987654321fedcba9876543210fedcba98
+    branch: main
+
+components:
+  - id: C-001
+    name: InternalChargeController
+    description: Handles charge requests from internal consumers.
+    paths:
+      - /internal/payments/charge
+    tier: application
+    complexity: simple
+
+assets:
+  - name: Charge requests
+    classification: Confidential
+    description: Order, subject, currency, and amount submitted by consumers.
+  - name: Ledger entries
+    classification: Restricted
+    description: Recorded movements produced by accepted charges.
+
+attack_surface:
+  - entry_point: POST /internal/payments/charge
+    protocol: HTTP
+    auth_required: true
+    notes: Caller authenticated with a static service token header.
+    relevance_tags:
+      - internal
+      - payments
+
+trust_boundaries:
+  - name: Internal consumer to payment-service
+    description: Service-to-service hop across the internal network.
+
+security_controls:
+  - domain: Authentication
+    control: Static service token header on internal callers
+    kind: mechanism
+    effectiveness: Weak
+    component: InternalChargeController
+    linked_threats:
+      - T-201
+
+threats:
+  - id: T-201
+    component: InternalChargeController
+    stride: Tampering
+    title: Unbounded amount accepted at the internal charge boundary
+    scenario: >-
+      The charge endpoint records the submitted amount without a range, sign,
+      or precision check. A consumer defect or a caller inside the internal
+      network can post a negative or arbitrarily large amount and have it
+      written to the ledger as a valid movement.
+    likelihood: High
+    impact: High
+    risk: High
+    severity: High
+    status: open
+    cwe: CWE-20
+    affected_parameter: amount
+    evidence_tier: insecure-practice
+    evidence:
+      - file: app/main.py
+        line: 18
+    mitigation_ids:
+      - M-201
+
+mitigations:
+  - id: M-201
+    title: Enforce a bounded, non-negative amount schema before recording a charge
+    threat_ids:
+      - T-201
+    priority: P1
+    severity: High
+    effort: Low
+    kind: fix

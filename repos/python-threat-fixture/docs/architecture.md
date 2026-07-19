@@ -15,7 +15,8 @@ This fixture models a small Python FastAPI wallet and partner-integration API.
 ## Components
 
 - FastAPI app: exposes `/api/**`, `/oauth/**`, and static browser assets.
-- Security middleware: wildcard CORS with credentials and no CSRF boundary.
+- Security middleware: credentialed CORS for localhost plus a preview/partner
+  origin regex, and no CSRF boundary.
 - OAuth demo endpoint: returns bearer tokens to the browser fragment.
 - Static SPA: calls API routes directly without a backend-for-frontend.
 - In-memory data store: holds users, accounts, and third-party provider tokens.

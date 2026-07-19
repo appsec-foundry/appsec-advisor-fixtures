@@ -1,0 +1,12 @@
+related:
+  - name: auth-service
+    interface: POST /internal/auth/verify
+    threat_model: ../auth-service/docs/security/threat-model.yaml
+    expected_auth: JWT
+    expected_validation: schema
+
+  - name: payment-service
+    interface: POST /internal/payments/charge
+    threat_model: ../payment-service/docs/security/threat-model.yaml
+    expected_auth: mTLS
+    expected_validation: schema
