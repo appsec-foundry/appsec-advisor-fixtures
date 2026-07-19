@@ -2,83 +2,80 @@
 
 Guidance for AI agents working in `appsec-advisor-fixtures`.
 
-## What this repo is
-
-Test fixtures for the sibling [`appsec-advisor`](../appsec-advisor) plugin. It
-holds scan-target repos, producer threat-model exports, and external oracles.
-It is **not** an application — there is nothing to build or deploy here. Read
-`README.md` first.
-
-The fixture repos under `repos/` are **plain directories in this repo**, not
-submodules. Add or edit fixture files directly and commit them here.
+Read `README.md` first for what this repo is and how a run works.
 
 ## Golden rules
 
 1. **Determinism over realism.** Fixtures are synthetic and minimal. Do not add
    dependencies, real logic, or "more realistic" code unless a test in
    `appsec-advisor` requires it. More code = more drift = flakier E2E.
-2. **The oracle is a contract.** `oracles/cross-repo-threat-fixture/expected-signals.json`
-   and `verify_threat_model.py` define what a passing run looks like. If you
-   change a fixture's interface, component name, or boundary, update the oracle
-   in the same change — and confirm the plugin-side expectations still match.
-3. **Producers are declared, not scanned.** `auth-service` and
-   `payment-service` exist only to provide `docs/security/threat-model.yaml`
-   exports referenced by `consumer-api/docs/related-repos.yaml`. Keep their
-   `interface` strings in sync across: the producer YAML, the consumer's
-   `related-repos.yaml`, and `expected-signals.json`.
-4. **Don't run the E2E from here.** The driver lives in the plugin repo
-   (`../appsec-advisor/scripts/e2e_cross_repo_fixture.sh`). Run it from there.
-5. **`outputs/` is generated.** Never hand-edit or commit run artifacts; the
-   directory is gitkept empty.
+2. **The oracle is the contract.** `oracles/<fixture>/expected-signals.json`
+   defines what a passing run looks like. Change a fixture's interface,
+   component name, or boundary and you must update its oracle in the same
+   change.
+3. **Never put oracle material inside a scan target.** The oracle asserts this
+   and will fail the run. No `expected-signals.json`, no
+   `docs/threat-model-expectations.md`, no `oracle/` under `repos/`.
+4. **Don't run the E2E from here.** The drivers live in the plugin repo.
+5. **`outputs/` is generated.** Never hand-edit or commit run artifacts.
+6. **The five stack fixtures mirror each other.** Adding a signal to one usually
+   means adding it to `python`, `rust`, `go`, `node-typescript`, and
+   `spring-boot` — plus each oracle. Divergence silently weakens the suite,
+   because it stops proving the scanner is stack-independent.
 
-## Key invariants (keep these aligned)
+## Editing an oracle
 
-For the `cross-repo-threat-fixture`, these four facts must agree everywhere:
+`expected-signals.json` holds a list of signals; each signal has `groups`, and
+each group is a list of regexes. A group passes if **any** regex in it matches
+the report text; a signal passes only if **all** its groups pass. So: regex
+alternatives within a group, independent requirements across groups.
+
+Prefer editing `expected-signals.json` (declarative) over
+`verify_threat_model.py` (logic).
+
+Loosening a signal to make a run go green is only correct when the fixture
+genuinely changed. Otherwise it hides a scanner regression — which is the one
+thing this repo exists to catch.
+
+## Cross-repo invariants
+
+The `cross-repo-threat-fixture` interfaces must agree in three places:
 
 | Producer | interface |
-|----------|-----------|
+|---|---|
 | `auth-service` | `POST /internal/auth/verify` |
 | `payment-service` | `POST /internal/payments/charge` |
 
-Defined in:
-- `repos/cross-repo-threat-fixture/consumer-api/docs/related-repos.yaml`
-- each producer's `docs/security/threat-model.yaml` (`attack_surface.entry_point` + `components.paths`)
-- `oracles/cross-repo-threat-fixture/expected-signals.json` (`required_register_interfaces`)
+1. `repos/cross-repo-threat-fixture/consumer-api/docs/related-repos.yaml`
+2. each producer's `docs/security/threat-model.yaml`
+   (`attack_surface.entry_point` + `components.paths`)
+3. `oracles/cross-repo-threat-fixture/expected-signals.json`
+   (`required_register_interfaces`)
 
-The oracle also requires the report to contain the literal terms `auth-service`
-and `payment-service` (`required_report_terms`).
+The oracle also requires the literal terms `auth-service` and
+`payment-service` in the report (`required_report_terms`).
 
-## Common tasks
-
-- **Add a producer service:** create `repos/cross-repo-threat-fixture/<svc>/`
-  with the source files and a `docs/security/threat-model.yaml` export, update
-  the consumer's `related-repos.yaml`, and add the name + interface to
-  `expected-signals.json`. Then run the plugin-side E2E to confirm.
-- **Tighten/loosen what the oracle checks:** edit `expected-signals.json`
-  (declarative) before touching `verify_threat_model.py` (logic).
-- **Inspect a failed run:** the driver passes `--keep-runtime-files`, so
-  `outputs/cross-repo-threat-fixture-e2e/` will contain
-  `.related-repos-loaded.json`, `.cross-repo-register.json`, and per-component
-  dispatch context.
+Note: these three directories are currently empty — see README. Restoring them
+means recreating the consumer source, `related-repos.yaml`, and both producer
+YAML exports consistently with the table above.
 
 ## Verifying a change
 
-There are no tests in this repo. Validate fixture edits from the plugin:
+No tests here. Validate from the plugin repo:
 
 ```bash
 cd ../appsec-advisor
-pytest tests/test_e2e_cross_repo_fixture_script.py   # driver/doc contract (fast, no scan)
-./scripts/e2e_cross_repo_fixture.sh --depth quick --clean-output   # full run (manual, costly)
+pytest tests/test_e2e_fixture_script.py          # driver/doc contract — fast, no scan
+./scripts/e2e_fixture.sh --fixture <name> --depth quick --clean-output   # full run
 ```
 
-A green oracle (exit `0`, `PASS: expected cross-repo signals present`) is the
-success criterion for any fixture change.
+The full run invokes Claude Code: slow and costly. Do not launch one without
+being asked. Success = oracle exits `0`.
 
 ## Style
 
-- Match the existing terse, synthetic style. No speculative fields, no comments
-  explaining obvious code.
-- Keep timestamps far-future (`2099-...`) and `commit_sha` values stable so runs
-  stay deterministic.
-- Surgical edits only — touch a fixture file only when a specific test or oracle
-  signal requires it.
+- Terse and synthetic. No speculative fields, no comments explaining obvious
+  code.
+- Keep timestamps far-future (`2099-...`) and `commit_sha` values stable.
+- Surgical edits. Touch a fixture file only when a specific oracle signal
+  requires it.

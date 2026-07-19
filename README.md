@@ -1,9 +1,9 @@
 # appsec-advisor-fixtures
 
-Test fixtures for [`appsec-advisor`](../appsec-advisor). These artifacts live in
-a **separate sibling checkout** on purpose: E2E runs need scan targets and
-oracles that sit *outside* the plugin repo, so the plugin never scans or mutates
-its own test data.
+Scan targets and oracles for the [`appsec-advisor`](../appsec-advisor) plugin.
+
+This is a **separate sibling checkout** on purpose. E2E runs need something to
+scan, and the plugin must never scan or mutate its own test data.
 
 ```text
 <workspace>/
@@ -11,195 +11,143 @@ its own test data.
   appsec-advisor-fixtures/   # this repo
 ```
 
+Nothing here builds, runs, or deploys. There are no tests in this repo.
+
+## How a run works
+
+The driver lives in the plugin repo. It scans one fixture, writes the generated
+threat model to `outputs/`, then runs that fixture's oracle against it.
+
+```text
+repos/<fixture>/            →  appsec-advisor  →  outputs/<fixture>-e2e/
+  synthetic vulnerable code       (scan)             threat-model.md + .yaml
+                                                            ↓
+                                                oracles/<fixture>/
+                                                  verify_threat_model.py
+                                                  exit 0 = pass
+```
+
+The oracle sits **outside** the scanned directory so the scanner cannot read the
+answer key. `verify_threat_model.py` even asserts this, and fails if oracle
+material shows up inside the scan target.
+
 ## Layout
 
 ```text
-repos/
-  cross-repo-threat-fixture/
-    consumer-api/      # scan target — checkout endpoint calling the producers
-    auth-service/      # producer — pre-generated threat-model export only
-    payment-service/   # producer — pre-generated threat-model export only
-  spring-boot-threat-fixture/  # scan target — Spring Boot OAuth/API fixture
-  python-threat-fixture/       # scan target — FastAPI OAuth/API fixture
-  rust-threat-fixture/         # scan target — Axum OAuth/API fixture
-  go-threat-fixture/           # scan target — net/http OAuth/API fixture
-  node-typescript-threat-fixture/  # scan target — Express/TypeScript fixture
-  python-langchain-llm-threat-fixture/  # scan target — FastAPI/LangChain fixture
-  aws-terraform-threat-fixture/  # scan target — AWS Terraform infrastructure fixture
-oracles/
-  cross-repo-threat-fixture/
-    verify_threat_model.py    # external oracle — asserts cross-repo signals
-    expected-signals.json     # expected report terms, register entries, interfaces
-  spring-boot-threat-fixture/
-    verify_threat_model.py    # external oracle — asserts single-repo signals
-    expected-signals.json     # expected report evidence groups
-  python-threat-fixture/
-  rust-threat-fixture/
-  go-threat-fixture/
-  node-typescript-threat-fixture/
-  python-langchain-llm-threat-fixture/
-  aws-terraform-threat-fixture/
-outputs/
-  cross-repo-threat-fixture-e2e/   # generated artifacts land here (gitkept, empty)
-  spring-boot-threat-fixture-e2e/  # generated artifacts land here (gitkept, empty)
-  python-threat-fixture-e2e/
-  rust-threat-fixture-e2e/
-  go-threat-fixture-e2e/
-  node-typescript-threat-fixture-e2e/
-  python-langchain-llm-threat-fixture-e2e/
-  aws-terraform-threat-fixture-e2e/
+repos/      scan targets — synthetic vulnerable code
+oracles/    expected-signals.json + verify_threat_model.py per fixture
+outputs/    generated run artifacts (gitkept empty, never committed)
 ```
 
-## The `cross-repo-threat-fixture`
+Every fixture name appears in all three, e.g. `repos/python-threat-fixture`,
+`oracles/python-threat-fixture`, `outputs/python-threat-fixture-e2e`.
 
-A consumer service (`consumer-api`) exposes `POST /checkout`, which fans out to
-two internal services. Those services are **declared, not scanned**: the
-consumer lists them in `consumer-api/docs/related-repos.yaml`, and each producer
-ships a pre-generated `docs/security/threat-model.yaml`.
+## The fixtures
 
-| Repo | Role | Boundary | Seeded threat |
-|------|------|----------|---------------|
-| `consumer-api` | scan target | `POST /checkout` | — |
-| `auth-service` | producer (declared) | `POST /internal/auth/verify` | T-101 — API-key trust instead of JWT issuer/audience validation (CWE-347) |
-| `payment-service` | producer (declared) | `POST /internal/payments/charge` | T-201 — unbounded `amount` at the boundary (CWE-20) |
+| Fixture | Stack | Tests |
+|---|---|---|
+| `spring-boot-threat-fixture` | Spring Boot | full single-repo signal set (largest fixture) |
+| `python-threat-fixture` | FastAPI/Starlette | same signals, Python idioms |
+| `node-typescript-threat-fixture` | Express/TypeScript | same signals, Node idioms |
+| `go-threat-fixture` | Go `net/http` | same signals, Go idioms |
+| `rust-threat-fixture` | Axum/Tokio | same signals, Rust idioms |
+| `python-langchain-llm-threat-fixture` | FastAPI/LangChain | the above **plus** LLM signals — prompt injection, caller-controlled tools, code execution, prompt/trace secret leakage |
+| `aws-terraform-threat-fixture` | Terraform only | IaC surface — no application code |
+| `cross-repo-threat-fixture` | multi-service | cross-repo context loading (see below) |
 
-The fixture exercises the plugin's cross-repo context loader, register builder,
-STRIDE dispatch slicing, and report output — without the producers being
-additional scan targets.
+The five stack fixtures are **deliberate translations of one another**: the same
+vulnerable wallet/API service written five times. That is what makes them useful
+— if the scanner finds an issue in Spring but not in Go, the gap is in the
+scanner, not the fixture.
 
-### The oracle
+Their shared design flaws: browser SPA calling the API with no BFF boundary,
+OAuth implicit flow, bearer tokens in `localStorage`, credentialed CORS, no
+CSRF, public handlers, unverified JWT claims, SQLi/NoSQLi, IDOR, SSRF, path
+traversal, plaintext secrets, unsigned webhooks, weak deploy manifests, unpinned
+dependencies, no SCA in CI.
 
-`oracles/cross-repo-threat-fixture/verify_threat_model.py` runs *after* the
-pipeline and asserts the expected cross-repo signals defined in
-`expected-signals.json`:
+**The exact list any run must produce lives in
+`oracles/<fixture>/expected-signals.json`** — that file is the contract, not
+this README. Read it there rather than trusting a prose summary.
 
-- the report mentions `auth-service` and `payment-service`,
-- `docs/related-repos.yaml` was loaded (`.related-repos-loaded.json`),
-- the cross-repo register (`.cross-repo-register.json`) contains both producers
-  with their declared interfaces,
-- the rendered `threat-model.yaml` parses as a mapping.
+## What a fixture actually contains
 
-The oracle deliberately lives outside the scanned repo. Exit `0` = all signals
-present; non-zero prints `FAIL:` lines per missing signal.
+Skeletons, not applications. Just enough code that the boundary is real:
 
-## The `spring-boot-threat-fixture`
+| Fixture | Files | Lines |
+|---|---:|---:|
+| spring-boot | 71 | 2591 |
+| aws-terraform | 9 | 620 |
+| python | 15 | 527 |
+| rust | 11 | 508 |
+| go | 11 | 470 |
+| node-typescript | 12 | 458 |
+| python-langchain-llm | 14 | 349 |
 
-A synthetic Spring Boot wallet/API service used for single-repo threat-model
-checks. The fixture is intentionally vulnerable and small enough for deterministic
-scans.
+`python-threat-fixture` is one 243-line `app/main.py` holding every endpoint,
+plus an SPA stub, a `docs/architecture.md` carrying the design signals, and
+deploy/CI files carrying the infrastructure signals. Almost every handler is
+itself a finding.
 
-Seeded design and implementation signals include:
-
-- browser SPA calling APIs directly without a backend-for-frontend boundary,
-- OAuth implicit flow returning bearer tokens to URL fragments,
-- bearer tokens stored in `localStorage`,
-- wildcard credentialed CORS, disabled CSRF, and public `permitAll` API routes,
-- public actuator/H2/internal diagnostic endpoints,
-- plaintext credentials/tokens, IDOR, SQL injection, NoSQL injection, SSRF,
-  unsigned webhooks, file traversal, weak Kubernetes/OpenShift/Terraform
-  deployment manifests, and missing SCA automation.
-
-The source repo is `repos/spring-boot-threat-fixture`. Its oracle lives in
-`oracles/spring-boot-threat-fixture` and checks report evidence terms from
-`expected-signals.json`; it is not visible to the scanner during normal runs.
-
-## Additional single-repo stack fixtures
-
-The Python, Rust, Go, Node.js TypeScript, and Python/LangChain fixtures mirror
-the Spring fixture's browser/API design problems with stack-specific code and
-deployment metadata:
-
-| Fixture | Stack | Scan repo | Oracle |
-|---------|-------|-----------|--------|
-| `python-threat-fixture` | FastAPI/Starlette | `repos/python-threat-fixture` | `oracles/python-threat-fixture` |
-| `rust-threat-fixture` | Axum/Tokio | `repos/rust-threat-fixture` | `oracles/rust-threat-fixture` |
-| `go-threat-fixture` | Go `net/http` | `repos/go-threat-fixture` | `oracles/go-threat-fixture` |
-| `node-typescript-threat-fixture` | Node.js/Express TypeScript | `repos/node-typescript-threat-fixture` | `oracles/node-typescript-threat-fixture` |
-| `python-langchain-llm-threat-fixture` | FastAPI/LangChain | `repos/python-langchain-llm-threat-fixture` | `oracles/python-langchain-llm-threat-fixture` |
-
-Each fixture carries the same core architecture signals:
-
-- browser SPA calling APIs directly without a backend-for-frontend boundary,
-- OAuth implicit flow returning bearer tokens to URL fragments,
-- bearer tokens stored in `localStorage`,
-- credentialed preview/partner-origin CORS, missing CSRF controls, and public
-  API handlers,
-- unverified bearer/JWT-style claim parsing,
-- insecure plaintext password handling,
-- SQL injection through string-built queries,
-- NoSQL injection through raw MongoDB-style filters and `$where`/`$regex`,
-- missing authorization plus weak prefix/override-based authorization,
-- supply-chain problems such as unpinned dependencies, `npm install` instead
-  of deterministic lockfile-based installs, dynamic dependency updates, and
-  missing SCA scanning,
-- plaintext third-party tokens, IDOR, SSRF, unsigned webhooks, file traversal,
-  weak deployment manifests, and missing SCA automation.
-
-The LangChain fixture additionally seeds LLM-specific signals: prompt injection
-through retrieved context, caller-controlled tools, SSRF via HTTP fetch tools,
-Python code execution, local file reads, prompt/trace secret leakage, and
-cross-tenant memory access.
-
-## The `aws-terraform-threat-fixture`
-
-A Terraform-only AWS infrastructure fixture for single-repo threat-model checks.
-It contains no runnable application code; the scan target is the IaC surface.
-
-Seeded AWS signals include:
-
-- public API Gateway to Lambda without authorizers or API keys,
-- Amazon Bedrock model invocation without guardrails,
-- Lambda environment variables and Terraform outputs containing plaintext
-  tokens, passwords, and webhook secrets,
-- SSM Parameter Store `String` values storing plaintext secrets,
-- wildcard IAM permissions including `iam:PassRole` and account-wide service
-  access,
-- public S3 object access, disabled public-access blocks, and suspended
-  versioning,
-- public unencrypted RDS, DynamoDB without PITR, SQS without a dead-letter queue,
-- wide-open security groups and public subnet placement,
-- missing API Gateway/Lambda access logging, retention, and tracing controls,
-- GitHub Actions running `terraform init -upgrade` and
-  `terraform apply -auto-approve` without IaC scanning.
-
-Run them with `scripts/e2e_fixture.sh` from the plugin repo by passing
-`--fixture <name>`. The driver scans only `repos/<fixture>`, writes to
-`outputs/<fixture>-e2e`, and then runs the matching external oracle.
+No tests, no real database, no business logic — see Conventions.
 
 ## Running the E2E
 
-The fixtures are driven from the **plugin repo**, not from here:
+From the **plugin repo**, not from here:
 
 ```bash
 cd ../appsec-advisor
-./scripts/e2e_cross_repo_fixture.sh --depth quick --clean-output
 ./scripts/e2e_fixture.sh --fixture spring-boot-threat-fixture --depth quick --clean-output
-./scripts/e2e_fixture.sh --fixture python-langchain-llm-threat-fixture --depth quick --clean-output
-./scripts/e2e_fixture.sh --fixture aws-terraform-threat-fixture --depth quick --clean-output
+./scripts/e2e_cross_repo_fixture.sh --depth quick --clean-output
 ```
 
-The drivers default to this sibling checkout (`../appsec-advisor-fixtures`).
-Override the location via `--fixture-root`, the concrete paths
-(`--repo` / `--oracle` / `--output`), or the fixture-specific environment
-variables. See `appsec-advisor/docs/e2e-cross-repo-fixture.md` and
-`appsec-advisor/docs/e2e-fixtures.md` for the full contracts and exit codes.
-`appsec-advisor/scripts/e2e_spring_fixture.sh` remains available as a
-Spring-specific compatibility wrapper.
+`e2e_fixture.sh --fixture <name>` drives every single-repo fixture; the
+cross-repo one has its own driver. Both default to this sibling checkout and can
+be repointed with `--fixture-root`, or with explicit `--repo` / `--oracle` /
+`--output`. Full flag and exit-code contracts:
+`appsec-advisor/docs/e2e-fixtures.md` and
+`appsec-advisor/docs/e2e-cross-repo-fixture.md`.
 
-> This E2E is **manual and opt-in**. The standard `pytest tests/` run only
-> checks the driver/doc contract — it does not run Claude Code or scan these
-> fixtures.
+These runs are **manual, opt-in, and cost money** — they invoke Claude Code. The
+plugin's `pytest tests/` only checks the driver/doc contract; it never scans
+these fixtures.
+
+Debugging a failure: the driver passes `--keep-runtime-files`, so
+`outputs/<fixture>-e2e/` retains the intermediate dispatch context alongside the
+report.
+
+## The `cross-repo-threat-fixture`
+
+Different in kind from the rest. `consumer-api` exposes `POST /checkout` and
+fans out to two internal services that are **declared, not scanned** — the
+consumer lists them in `docs/related-repos.yaml`, and each ships a pre-generated
+`docs/security/threat-model.yaml`.
+
+| Repo | Role | Interface |
+|---|---|---|
+| `consumer-api` | scan target | `POST /checkout` |
+| `auth-service` | declared producer | `POST /internal/auth/verify` |
+| `payment-service` | declared producer | `POST /internal/payments/charge` |
+
+This exercises the context loader, register builder, and STRIDE dispatch slicing
+without adding scan targets. The oracle asserts the report names both producers,
+that `related-repos.yaml` was loaded, and that the register carries both
+interfaces.
+
+> **Currently empty.** The three directories hold only `.gitkeep`. Commit
+> `5ef1be8` converted them from submodules to plain directories and the content
+> did not survive. Until it is restored, `e2e_cross_repo_fixture.sh` cannot
+> pass. The single-repo fixtures are unaffected.
 
 ## Conventions
 
-- Fixture source is **synthetic and intentionally minimal** — just enough code
-  for the boundary to be real. Cross-repo producer threats are pre-seeded in
-  YAML exports; single-repo threats are inferred from code, configuration, and
-  deployment or infrastructure files.
-- Scan targets under `repos/` are plain directories in this repo. The plugin's
-  `--repo` flag is pointed at the relevant subdirectory so the scanner stays
-  inside the intended scan target.
-- Threat-model exports use a far-future `meta.generated` timestamp
-  (`2099-01-01`) and stable `commit_sha` values so runs are deterministic.
-- `outputs/` is generated; do not commit run artifacts. The driver writes only
-  there and never modifies the fixture repos.
+- **Determinism over realism.** Synthetic and minimal by design. More code means
+  more drift and flakier runs.
+- Threat-model exports use a far-future `meta.generated` (`2099-01-01`) and
+  stable `commit_sha` values.
+- Fixtures under `repos/` are plain directories, not submodules. Edit and commit
+  them here.
+- `outputs/` is generated. The driver writes only there and never touches the
+  fixture repos.
+
+Editing fixtures: read `AGENTS.md` first.
