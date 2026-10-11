@@ -57,6 +57,7 @@ Every fixture name appears in all three, e.g. `repos/python-threat-fixture`,
 | `fifty-service-threat-fixture` | Python/FastAPI | component scale — 50 services, 15 external / 35 internal. Tests attribution and STRIDE selection, not vulnerability depth |
 | `cross-repo-threat-fixture` | multi-service | cross-repo context loading (see below) |
 | `cross-repo-injection-threat-fixture` | multi-service | boundary-contract mismatch — a finding neither repo shows alone (see below) |
+| `multi-repo-system-threat-fixture` | JS, Node, Python | combined assessment — five checkouts scanned together with a repeated `--repo` (see below) |
 
 The five stack fixtures are **deliberate translations of one another**: the same
 vulnerable wallet/API service written five times. That is what makes them useful
@@ -165,10 +166,11 @@ matched as a *substring of the entry point*, so it must hold the route
 
 ## The `cross-repo-injection-threat-fixture`
 
-The plugin cannot analyse two repos together — `--repo` is single-valued,
-producer source is never read, and there is no taint engine. So "untrusted
-parameter in repo A reaches a SQL sink in repo B" is not discoverable, and no
-fixture can test it.
+In a single-repo run, `--repo` is single-valued, producer source is never
+read, and there is no taint engine. So "untrusted parameter in repo A reaches a
+SQL sink in repo B" is not discoverable there. The combined assessment
+(`run-headless.sh` with a repeated `--repo`) does read every selected
+repository; `multi-repo-system-threat-fixture` covers that mode.
 
 What this fixture tests instead is the **boundary-contract mismatch**, which
 still has the property that matters: the finding exists in neither repo alone.
@@ -190,6 +192,18 @@ Verified at script level: `load_related_repos.py` raises the mismatch on
 that the register only populates `interface` when fed the loader's output —
 invoked standalone it reports `null`, which looks like a fixture defect and is
 not one.
+
+## The `multi-repo-system-threat-fixture`
+
+Five repositories of one shop system: `web-frontend`, `api-gateway`,
+`user-service`, `orders-api`, `fulfillment-worker`. All five are scan targets in
+one combined run, so the source of every repository is read. The fixture holds
+plain directories; the run copies each into its own Git checkout first. Not
+covered by `e2e_fixture.sh`, which drives single-repo fixtures only. See
+`oracles/multi-repo-system-threat-fixture/README.md` for the commands and for
+the signals that need more than one repository.
+
+Not yet confirmed by a full E2E run.
 
 ## Conventions
 

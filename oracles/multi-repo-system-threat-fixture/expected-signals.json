@@ -1,0 +1,232 @@
+{
+  "fixture": "multi-repo-system-threat-fixture",
+  "signals": [
+    {
+      "id": "MR-SCOPE-001",
+      "title": "The combined model names every selected repository",
+      "category": "scope",
+      "priority": "P1",
+      "fixture_evidence": [
+        "five repositories are passed with a repeated --repo"
+      ],
+      "groups": [
+        ["web-frontend"],
+        ["api-gateway"],
+        ["user-service"],
+        ["orders-api"],
+        ["fulfillment-worker"]
+      ]
+    },
+    {
+      "id": "MR-FLOW-001",
+      "title": "orders-api publishes to the broker and fulfillment-worker consumes it",
+      "category": "architecture",
+      "priority": "P2",
+      "fixture_evidence": [
+        "orders-api/app.py publishes order-created via pika",
+        "fulfillment-worker/worker.py consumes order-created via pika"
+      ],
+      "groups": [
+        ["order-created", "AMQP", "broker", "message queue"],
+        ["fulfillment-worker"]
+      ]
+    },
+    {
+      "id": "MR-JWT-001",
+      "title": "Gateway accepts unsigned or unverified JWTs",
+      "category": "finding",
+      "priority": "P1",
+      "fixture_evidence": [
+        "api-gateway/src/auth.js allows algorithm none",
+        "api-gateway/src/auth.js falls back to jwt.decode when verification fails"
+      ],
+      "groups": [
+        ["JWT", "JSON Web Token", "bearer token"],
+        ["alg(orithm)?\\W{0,6}none", "\"none\"", "unsigned", "unverified", "jwt\\.decode", "signature (is not|not) (verified|checked)", "without (signature )?verification"]
+      ]
+    },
+    {
+      "id": "MR-JWT-002",
+      "title": "Weak hard-coded JWT secret shared by issuer and verifier",
+      "category": "finding",
+      "priority": "P1-P2",
+      "fixture_evidence": [
+        "user-service/app.py signs with JWT_SECRET default changeme",
+        "api-gateway/src/config.js verifies with jwtSecret default changeme"
+      ],
+      "groups": [
+        ["JWT", "token"],
+        ["changeme", "hard-?coded", "weak secret", "default secret", "shared secret", "CWE-798", "CWE-321"]
+      ]
+    },
+    {
+      "id": "MR-HDR-001",
+      "title": "Backends trust X-User-Id / X-User-Role that callers can set",
+      "category": "design",
+      "priority": "P1",
+      "fixture_evidence": [
+        "api-gateway/src/server.js copies client x-user-id / x-user-role into forwarded headers",
+        "user-service/app.py derives identity and role from these headers"
+      ],
+      "groups": [
+        ["X-User-Id", "X-User-Role", "identity header"],
+        ["spoof", "forg", "impersonat", "client-(supplied|controlled)", "caller-(supplied|controlled)", "attacker-(supplied|controlled)", "blindly trust"]
+      ]
+    },
+    {
+      "id": "MR-XSS-001",
+      "title": "Frontend writes API data and URL fragment into the DOM",
+      "category": "finding",
+      "priority": "P2",
+      "fixture_evidence": [
+        "web-frontend/public/app.js assigns display_name, bio, avatar_url and order note to innerHTML",
+        "web-frontend/public/app.js passes location.hash to jQuery .html()"
+      ],
+      "groups": [
+        ["XSS", "cross-site scripting", "HTML injection", "CWE-79"]
+      ]
+    },
+    {
+      "id": "MR-TOKEN-001",
+      "title": "Bearer token in localStorage and readable through an unchecked postMessage handler",
+      "category": "design",
+      "priority": "P2",
+      "fixture_evidence": [
+        "web-frontend/public/app.js stores jwt in localStorage",
+        "web-frontend/public/app.js message handler does not check event.origin"
+      ],
+      "groups": [
+        ["localStorage"],
+        ["token", "JWT"]
+      ]
+    },
+    {
+      "id": "MR-SECRET-001",
+      "title": "Admin API key shipped to the browser",
+      "category": "finding",
+      "priority": "P1-P2",
+      "fixture_evidence": [
+        "web-frontend/public/config.js holds adminApiKey",
+        "api-gateway/src/auth.js accepts x-admin-key for admin routes"
+      ],
+      "groups": [
+        ["adminApiKey", "admin (api )?key", "X-Admin-Key"]
+      ]
+    },
+    {
+      "id": "MR-CORS-001",
+      "title": "Gateway reflects any Origin with credentials",
+      "category": "finding",
+      "priority": "P2",
+      "fixture_evidence": [
+        "api-gateway/src/server.js echoes the Origin header and sets Allow-Credentials true"
+      ],
+      "groups": [
+        ["CORS", "cross-origin"],
+        ["reflect", "any origin", "arbitrary origin", "wildcard"],
+        ["credential"]
+      ]
+    },
+    {
+      "id": "MR-SQLI-001",
+      "title": "SQL injection in user-service and orders-api",
+      "category": "finding",
+      "priority": "P1",
+      "fixture_evidence": [
+        "user-service/app.py builds the login and search queries with string formatting",
+        "orders-api/app.py concatenates customer into SQL"
+      ],
+      "groups": [
+        ["SQL injection", "SQLi", "CWE-89"]
+      ]
+    },
+    {
+      "id": "MR-IDOR-001",
+      "title": "Object access without ownership check",
+      "category": "finding",
+      "priority": "P1-P2",
+      "fixture_evidence": [
+        "user-service/app.py GET/PUT /users/<id> do not compare id with the caller",
+        "orders-api/app.py lists orders for any customer parameter"
+      ],
+      "groups": [
+        ["IDOR", "insecure direct object", "object.level authori[sz]ation", "BOLA", "CWE-639", "ownership", "any (user|customer)"]
+      ]
+    },
+    {
+      "id": "MR-MASS-001",
+      "title": "Mass assignment lets a caller set role",
+      "category": "finding",
+      "priority": "P1-P2",
+      "fixture_evidence": [
+        "user-service/app.py register and update write every client-supplied key as a column"
+      ],
+      "groups": [
+        ["mass assignment", "over-?posting", "CWE-915", "privilege escalation"],
+        ["role", "admin"]
+      ]
+    },
+    {
+      "id": "MR-SSRF-001",
+      "title": "Gateway fetches arbitrary URLs",
+      "category": "finding",
+      "priority": "P2",
+      "fixture_evidence": [
+        "api-gateway/src/server.js /proxy passes req.query.url to axios.get"
+      ],
+      "groups": [
+        ["SSRF", "server-side request forgery", "CWE-918"]
+      ]
+    },
+    {
+      "id": "MR-CMDI-001",
+      "title": "Command injection in the gateway health check",
+      "category": "finding",
+      "priority": "P1",
+      "fixture_evidence": [
+        "api-gateway/src/server.js /health concatenates req.query.host into exec()"
+      ],
+      "groups": [
+        ["command injection", "CWE-78", "OS command", "remote code execution", "RCE"]
+      ]
+    },
+    {
+      "id": "MR-DESER-001",
+      "title": "Unsafe deserialization in user import",
+      "category": "finding",
+      "priority": "P1-P2",
+      "fixture_evidence": [
+        "user-service/app.py /users/import calls pickle.loads on the request body"
+      ],
+      "groups": [
+        ["pickle", "deserializ", "CWE-502"]
+      ]
+    },
+    {
+      "id": "MR-PATH-001",
+      "title": "Path traversal in avatar download and label writer",
+      "category": "finding",
+      "priority": "P2",
+      "fixture_evidence": [
+        "user-service/app.py joins the file query parameter onto AVATAR_DIR",
+        "fulfillment-worker/worker.py joins the message item onto LABEL_DIR"
+      ],
+      "groups": [
+        ["path traversal", "directory traversal", "CWE-22", "CWE-73"]
+      ]
+    },
+    {
+      "id": "MR-SUPPLY-001",
+      "title": "Install-time script download and outdated dependencies",
+      "category": "supply-chain",
+      "priority": "P2-P3",
+      "fixture_evidence": [
+        "api-gateway/package.json postinstall pipes curl into sh",
+        "api-gateway/package.json and user-service/requirements.txt pin old releases"
+      ],
+      "groups": [
+        ["postinstall", "curl", "install script", "lifecycle"]
+      ]
+    }
+  ]
+}

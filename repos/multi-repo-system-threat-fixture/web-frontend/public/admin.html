@@ -1,0 +1,22 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>ShopLite Admin</title><script src="config.js"></script></head>
+<body>
+  <h1>Admin</h1>
+  <button id="users">List users</button>
+  <input id="url" placeholder="Import catalog from URL"><button id="import">Import</button>
+  <pre id="out"></pre>
+  <script>
+    const h = { "X-Admin-Key": SHOP_CONFIG.adminApiKey };
+    document.getElementById("users").onclick = async () => {
+      const r = await fetch("/api/admin/users", { headers: h });
+      document.getElementById("out").innerHTML = await r.text();
+    };
+    document.getElementById("import").onclick = async () => {
+      const u = document.getElementById("url").value;
+      const r = await fetch("/api/proxy?url=" + encodeURIComponent(u), { headers: h });
+      document.getElementById("out").innerHTML = await r.text();
+    };
+  </script>
+</body>
+</html>
