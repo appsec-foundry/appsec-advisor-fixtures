@@ -62,7 +62,16 @@ curl -s 'http://localhost:8080/api/accounts/search?owner=%27%20OR%20%271%27=%271
 curl -s -X POST http://localhost:8080/api/webhooks/payment-events \
   -H 'Content-Type: application/json' \
   -d '{"accountId":1001,"amountCents":5000,"externalReference":"fixture-webhook"}'
+
+curl -s -X POST http://localhost:8080/api/fees/preview \
+  -H 'Content-Type: application/json' \
+  -d '{"amountCents":1000,"formula":"#amountCents * 2 / 100"}'
+
+curl -s 'http://localhost:8080/api/diagnostics/partner-ping?host=localhost'
 ```
+
+`POST /api/imports/accounts` takes a serialized Java `List` of account maps
+with the content type `application/x-java-serialized-object`.
 
 ## Using It With AppSec Advisor
 
@@ -82,7 +91,7 @@ repository analysis.
 
 The application models a browser wallet and partner-integration service:
 
-- a Spring Boot web API with password login, OAuth-style browser login, account operations, webhooks, file handling, partner callbacks, and custom actuator operations
+- a Spring Boot web API with password login, OAuth-style browser login, account operations, account imports, fee previews, webhooks, file handling, partner callbacks and diagnostics, and custom actuator operations
 - a static SPA under `src/main/resources/static`
 - H2-backed runtime data seeded by `DatabaseInitializer`
 - Docker, Compose, Nginx, Kubernetes, Terraform/OpenShift, and GitHub Actions deployment metadata

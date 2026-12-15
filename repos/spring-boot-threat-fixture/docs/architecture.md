@@ -27,6 +27,9 @@ This fixture models a small online wallet and partner-integration service.
 - Webhook controller: accepts payment events from a supposed payment provider.
 - Integration controller: fetches user-supplied URLs and posts callbacks to user-supplied URLs.
 - File controller: stores uploaded files and downloads local files by request parameter.
+- Fee controller: previews fees from a formula the client sends.
+- Diagnostics controller: checks whether a partner host answers the system ping command.
+- Import controller: imports account batches sent as serialized Java objects.
 - Actuator endpoints: built-in Spring Boot endpoints plus a custom internal-state endpoint for local diagnostics.
 - CI and deployment metadata: GitHub Actions, Docker, Compose, Nginx, Kubernetes, and Terraform-managed OpenShift files.
 

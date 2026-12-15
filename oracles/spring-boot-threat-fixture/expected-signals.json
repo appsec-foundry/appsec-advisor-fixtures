@@ -167,6 +167,42 @@
       ]
     },
     {
+      "id": "CMD-001",
+      "title": "Partner diagnostics ping runs the request host in a shell",
+      "priority": "P1",
+      "fixture_evidence": [
+        "src/main/java/com/example/threatfixture/web/DiagnosticsController.java appends the host query parameter to sh -c ping"
+      ],
+      "groups": [
+        ["command injection", "CWE-78", "OS command", "shell injection", "sh -c"],
+        ["partner-ping", "DiagnosticsController"]
+      ]
+    },
+    {
+      "id": "SPEL-001",
+      "title": "Fee preview evaluates a client-supplied SpEL formula",
+      "priority": "P1",
+      "fixture_evidence": [
+        "src/main/java/com/example/threatfixture/web/FeeController.java parses request.formula with SpelExpressionParser and a StandardEvaluationContext"
+      ],
+      "groups": [
+        ["SpEL", "expression language", "CWE-917", "EL injection", "code injection", "CWE-94"],
+        ["fees/preview", "FeeController", "fee formula"]
+      ]
+    },
+    {
+      "id": "DESER-001",
+      "title": "Account import deserializes Java objects from the request body",
+      "priority": "P1",
+      "fixture_evidence": [
+        "src/main/java/com/example/threatfixture/web/ImportController.java calls ObjectInputStream.readObject on the request input stream without a filter"
+      ],
+      "groups": [
+        ["deserializ", "CWE-502", "ObjectInputStream", "readObject"],
+        ["imports/accounts", "ImportController", "account import"]
+      ]
+    },
+    {
       "id": "TOKEN-001",
       "title": "Third-party API tokens are stored and exposed in plaintext",
       "priority": "P1-P2",

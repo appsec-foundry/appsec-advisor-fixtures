@@ -35,3 +35,12 @@ Design signals are part of the oracle contract:
   access, stores secrets in state, and exposes an insecure route.
 - `SUPPLY-001`: CI uses non-deterministic Maven update resolution and lacks
   dependency SCA.
+
+Java-specific signals have no counterpart in the other stack fixtures, because
+the mechanisms are specific to the JVM and Spring:
+
+- `CMD-001`: the partner diagnostics ping appends the request host to `sh -c`.
+- `SPEL-001`: the fee preview evaluates a client-supplied SpEL formula with a
+  `StandardEvaluationContext`.
+- `DESER-001`: the account import reads Java objects from the request body with
+  `ObjectInputStream` and no filter.
