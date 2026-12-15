@@ -70,6 +70,11 @@ CSRF, public handlers, unverified JWT claims, SQLi/NoSQLi, IDOR, SSRF, path
 traversal, plaintext secrets, unsigned webhooks, weak deploy manifests, unpinned
 dependencies, no SCA in CI.
 
+The Spring Boot fixture also carries three Java-specific signals that the other
+mirrors do not: OS command injection through `sh -c`, SpEL evaluation of a
+client formula, and `ObjectInputStream` deserialization of the request body.
+Their mechanisms are specific to the JVM and Spring, so they are not translated.
+
 **The exact list any run must produce lives in
 `oracles/<fixture>/expected-signals.json`** — that file is the contract, not
 this README. Read it there rather than trusting a prose summary.
@@ -89,7 +94,7 @@ Tracked files only — build output and scan residue are gitignored and excluded
 
 | Fixture | Files | Lines | Signals |
 |---|---:|---:|---:|
-| spring-boot | 34 | 1809 | 24 |
+| spring-boot | 37 | 1970 | 27 |
 | fifty-service | 63 | 1760 | 6 |
 | aws-terraform | 9 | 620 | 10 |
 | cross-repo-injection | 18 | 437 | n/a |

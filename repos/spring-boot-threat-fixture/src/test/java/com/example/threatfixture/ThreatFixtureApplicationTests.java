@@ -1,6 +1,15 @@
 package com.example.threatfixture;
 
+import java.io.ByteArrayOutputStream;
+import java.io.ObjectOutputStream;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.DisabledOnOs;
+import org.junit.jupiter.api.condition.OS;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -90,5 +99,43 @@ class ThreatFixtureApplicationTests {
                 .andExpect(jsonPath("$.jwtSigningKey").value("fixture-jwt-signing-key-too-short"))
                 .andExpect(jsonPath("$.users[0].password", notNullValue()))
                 .andExpect(jsonPath("$.thirdPartyTokens[0].tokenValue", notNullValue()));
+    }
+
+    @Test
+    void feeFormulaFromTheRequestIsEvaluatedAsSpel() throws Exception {
+        mockMvc.perform(post("/api/fees/preview")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"amountCents\":1000,\"formula\":\"T(java.lang.Math).max(#amountCents, 4242L)\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.feeCents").value("4242"));
+    }
+
+    @Test
+    @DisabledOnOs(OS.WINDOWS)
+    void partnerPingRunsTheHostInAShell() throws Exception {
+        mockMvc.perform(get("/api/diagnostics/partner-ping").param("host", "localhost; echo fixture-shell-marker"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.output", containsString("fixture-shell-marker")));
+    }
+
+    @Test
+    void accountImportDeserializesTheRequestBody() throws Exception {
+        Map<String, Object> account = new HashMap<>();
+        account.put("id", 1099L);
+        account.put("owner", "mallory");
+        account.put("email", "mallory@example.test");
+        account.put("balanceCents", 1L);
+        List<Object> rows = new ArrayList<>();
+        rows.add(account);
+        ByteArrayOutputStream body = new ByteArrayOutputStream();
+        try (ObjectOutputStream output = new ObjectOutputStream(body)) {
+            output.writeObject(rows);
+        }
+
+        mockMvc.perform(post("/api/imports/accounts")
+                        .contentType("application/x-java-serialized-object")
+                        .content(body.toByteArray()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.imported").value(1));
     }
 }
